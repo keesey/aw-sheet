@@ -87,7 +87,10 @@ const SHIM_SHAM_SKILLS: readonly SkillDefinition[] = [
     name: "Piloting",
     keyAttribute: "DEX",
     url: `${AON}/skills/14-piloting`,
-    ranks: [{ level: 1, rank: "T" }],
+    ranks: [
+      { level: 1, rank: "T" },
+      { level: 11, rank: "E" },
+    ],
   },
   {
     name: "Stealth",
