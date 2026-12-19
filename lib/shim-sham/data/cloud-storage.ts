@@ -44,6 +44,7 @@ const STOWABLE_EQUIPMENT_IDS = new Set([
   "crossbolter-item",
   "reinforced-stock",
   "battle-ribbon-item",
+  "easypatcher",
   "infiltrator-tools",
   "wayfinder",
   "adaptine-gel",

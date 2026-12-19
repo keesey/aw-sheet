@@ -44,6 +44,15 @@ export const SHIM_SHAM_INVENTORY: InventoryItem[] = [
     indented: true,
   },
   {
+    id: "easypatcher",
+    name: "Easypatcher (Commercial)",
+    bulk: "1",
+    url: `${AON}/treasure/255-easypatcher`,
+    traits: ["Tech"],
+    equipmentGroup: "armor",
+    indented: true,
+  },
+  {
     id: "tailblade-item",
     name: "Tailblade (Advanced)",
     bulk: "L",
@@ -152,7 +161,7 @@ export const SHIM_SHAM_CONSUMABLES: Consumable[] = [
     id: "medpatch-tactical",
     name: "Medpatch (Tactical)",
     url: `${AON}/treasure/35-medpatch`,
-    quantity: 8,
+    quantity: 10,
     bulk: "L",
   },
   {
@@ -191,10 +200,27 @@ export function getEquipmentGroups(items: InventoryItem[]) {
   return EQUIPMENT_GROUP_ORDER.map((group) => ({
     id: group,
     label: EQUIPMENT_GROUP_LABELS[group],
-    items: items
-      .filter((item) => item.equipmentGroup === group)
-      .sort(compareByName),
+    items: sortWithUpgradesUnderParent(items.filter((item) => item.equipmentGroup === group)),
   })).filter((group) => group.items.length > 0);
+}
+
+/**
+ * Sorts top-level items by name, keeping each indented upgrade directly under the
+ * top-level item it follows in catalog order (upgrades themselves sorted by name).
+ */
+function sortWithUpgradesUnderParent(items: InventoryItem[]): InventoryItem[] {
+  const families: { parent: InventoryItem; upgrades: InventoryItem[] }[] = [];
+  for (const item of items) {
+    const current = families[families.length - 1];
+    if (item.indented && current) {
+      current.upgrades.push(item);
+    } else {
+      families.push({ parent: item, upgrades: [] });
+    }
+  }
+  return families
+    .sort((a, b) => compareByName(a.parent, b.parent))
+    .flatMap(({ parent, upgrades }) => [parent, ...upgrades.sort(compareByName)]);
 }
 
 type InventoryRuntime = Pick<

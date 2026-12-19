@@ -28,9 +28,9 @@ describe("cloud storage bulk", () => {
       SHIM_SHAM_CONSUMABLES,
       { ...runtime, cloudStorage: DEFAULT_CLOUD_STORAGE },
     );
-    expect(withoutCloud).toBe(8);
+    expect(withoutCloud).toBe(9);
     expect(withDefaultCloud).toBeLessThan(7);
-    expect(withDefaultCloud).toBe(5);
+    expect(withDefaultCloud).toBe(6);
     expect(
       inventoryCloudStorageBulk(SHIM_SHAM_INVENTORY, SHIM_SHAM_CONSUMABLES, {
         ...runtime,
