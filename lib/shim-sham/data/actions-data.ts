@@ -3,10 +3,13 @@ import { actionDescription } from "@/lib/shim-sham/data/action-descriptions";
 import { AON, AONP } from "@/lib/shim-sham/aon";
 import { MEYELS_MELODY_LEVEL } from "@/lib/shim-sham/rules/meyels-melody";
 import {
+  AEROBATICS_MASTERY_BONUS,
+  AEROBATICS_MASTERY_LEVEL,
   CHAT_HELP_LEVEL,
-  DUELING_RIPOSTE_LEVEL,
   MOBILE_FINISHER_LEVEL,
-  SELFLESS_PARRY_LEVEL,
+  PERFECT_FINISHER_LEVEL,
+  TARGETING_FINISHER_LEVEL,
+  TUMBLING_TEAMWORK_LEVEL,
   TUMBLING_THEFT_LEVEL,
   TUMBLING_THEFT_STEAL_BONUS,
 } from "@/lib/shim-sham/rules/feats";
@@ -44,7 +47,7 @@ export function buildShimShamActions(ctx: ShimShamActionContext): CharacterActio
     stylishBonus,
   } = ctx;
   const pilotingBonus = skillBonus("Piloting");
-  const selflessParry = level >= SELFLESS_PARRY_LEVEL;
+  const aerobaticsMastery = level >= AEROBATICS_MASTERY_LEVEL;
   return [
         {
           id: "cardiac-accelerator",
@@ -156,18 +159,6 @@ export function buildShimShamActions(ctx: ShimShamActionContext): CharacterActio
           traits: ["Bravado", "Swashbuckler"],
           url: `${AONP}/Actions.aspx?ID=2819`,
           control: "strikes",
-        },
-        {
-          id: "dueling-riposte",
-          name: "Dueling Riposte",
-          cost: "reaction",
-          description: actionDescription(
-            selflessParry ? "dueling-riposte-selfless" : "dueling-riposte",
-          ),
-          traits: ["Fighter"],
-          url: `${AONP}/Feats.aspx?ID=4811`,
-          control: "strikes",
-          minLevel: DUELING_RIPOSTE_LEVEL,
         },
         {
           id: "tumbling-theft",
@@ -373,9 +364,7 @@ export function buildShimShamActions(ctx: ShimShamActionContext): CharacterActio
           id: "dueling-parry",
           name: "Dueling Parry",
           cost: "single",
-          description: actionDescription(
-            selflessParry ? "dueling-parry-selfless" : "dueling-parry",
-          ),
+          description: actionDescription("dueling-parry"),
           url: `${AONP}/Feats.aspx?ID=4781`,
           control: "dueling-parry",
         },
@@ -488,10 +477,13 @@ export function buildShimShamActions(ctx: ShimShamActionContext): CharacterActio
           id: "maneuver-in-flight",
           name: "Maneuver in Flight",
           cost: "single",
-          description: actionDescription("maneuver-in-flight"),
+          description: actionDescription(
+            aerobaticsMastery ? "maneuver-in-flight-aerobatics" : "maneuver-in-flight",
+          ),
           traits: ["Move"],
           url: `${AON}/actions/59-maneuver-in-flight`,
           ...skillRoll("Acrobatics"),
+          ...(aerobaticsMastery ? { circumstanceBonus: AEROBATICS_MASTERY_BONUS } : {}),
         },
         {
           id: "baton-parry",
@@ -520,6 +512,26 @@ export function buildShimShamActions(ctx: ShimShamActionContext): CharacterActio
           url: `${AONP}/Feats.aspx?ID=6170`,
           control: "strikes",
           minLevel: MOBILE_FINISHER_LEVEL,
+        },
+        {
+          id: "perfect-finisher",
+          name: "Perfect Finisher",
+          cost: "single",
+          description: actionDescription("perfect-finisher"),
+          traits: ["Finisher", "Fortune", "Swashbuckler"],
+          url: `${AONP}/Feats.aspx?ID=6174`,
+          control: "strikes",
+          minLevel: PERFECT_FINISHER_LEVEL,
+        },
+        {
+          id: "targeting-finisher",
+          name: "Targeting Finisher",
+          cost: "single",
+          description: actionDescription("targeting-finisher"),
+          traits: ["Finisher", "Swashbuckler"],
+          url: `${AONP}/Feats.aspx?ID=6167`,
+          control: "strikes",
+          minLevel: TARGETING_FINISHER_LEVEL,
         },
         {
           id: "palm-an-object",
@@ -662,7 +674,9 @@ export function buildShimShamActions(ctx: ShimShamActionContext): CharacterActio
           id: "tumble-through",
           name: "Tumble Through",
           cost: "single",
-          description: actionDescription("tumble-through"),
+          description: actionDescription(
+            level >= TUMBLING_TEAMWORK_LEVEL ? "tumble-through-teamwork" : "tumble-through",
+          ),
           traits: ["Bravado", "Move"],
           url: `${AONP}/Actions.aspx?ID=2370`,
           ...skillRoll("Acrobatics"),

@@ -19,9 +19,10 @@ describe("level 10+ feats", () => {
 
   it.each([
     ["tumbling-theft", 10],
+    ["targeting-finisher", 10],
     ["mobile-finisher", 12],
-    ["chat-help", 14],
-    ["dueling-riposte", 14],
+    ["chat-help", 12],
+    ["perfect-finisher", 14],
   ])("adds %s at level %i", (id, level) => {
     expect(actionIds(level - 1)).not.toContain(id);
     expect(actionIds(level)).toContain(id);
@@ -35,15 +36,27 @@ describe("level 10+ feats", () => {
     expect(action.circumstanceBonus).toBe(1);
   });
 
-  it("extends Dueling Parry to adjacent allies with Selfless Parry", () => {
+  it("notes Tumbling Teamwork on Tumble Through from level 14", () => {
     const at = (level: number) =>
-      sheetAt(level).actions.find((a) => a.id === "dueling-parry")!.description;
-    expect(at(9)).not.toContain("Selfless Parry");
-    expect(at(10)).toContain("Selfless Parry");
+      sheetAt(level).actions.find((a) => a.id === "tumble-through")!.description;
+    expect(at(13)).not.toContain("Tumbling Teamwork");
+    expect(at(14)).toContain("Tumbling Teamwork");
+  });
+
+  it("gives Maneuver in Flight +2 circumstance from Aerobatics Mastery at level 15", () => {
+    const at = (level: number) => sheetAt(level).actions.find((a) => a.id === "maneuver-in-flight")!;
+    expect(at(14).circumstanceBonus).toBeUndefined();
+    expect(at(15).circumstanceBonus).toBe(2);
+    expect(at(15).description).toContain("Aerobatics Mastery");
+  });
+
+  it("drops feats that are no longer in the plan", () => {
+    expect(featLevel("Dueling Riposte")).toBe(Number.POSITIVE_INFINITY);
+    expect(featLevel("Virtuosic Performer")).toBe(Number.POSITIVE_INFINITY);
   });
 
   it("uses Performance (with Meyel's Melody) for Chat, Help!", () => {
-    const sheet = sheetAt(14);
+    const sheet = sheetAt(12);
     const performance = sheet.skills.find((skill) => skill.name === "Performance")!;
     const action = sheet.actions.find((a) => a.id === "chat-help")!;
     expect(action.bonus).toBe(`+${performance.bonus}`);
@@ -55,5 +68,26 @@ describe("level 10+ feats", () => {
     const claws = sheetAt(13).weapons.find((w) => w.id === "claws")!;
     expect(claws.traits).toEqual(["Brawling", "Agile", "Finesse", "Pahtra", "Unarmed"]);
     expect(claws.damage).toContain("S");
+  });
+});
+
+describe("Perfect Finisher roll", () => {
+  it("rolls the attack twice and keeps the better d20", async () => {
+    const { rollStrikeAttack } = await import("@/lib/shim-sham/rules/strike-roll");
+    const damage = {
+      weaponDice: "1d6",
+      damageType: "S",
+      flatBonus: 0,
+      preciseStrike: 0,
+      finisherDice: "4d6",
+    } as Parameters<typeof rollStrikeAttack>[4];
+    for (let i = 0; i < 50; i++) {
+      const result = rollStrikeAttack("claws", "Claws", 10, 0, damage, "finisher", { fortune: true });
+      expect(result.fortuneRolls).toHaveLength(2);
+      expect(result.d20).toBe(Math.max(...result.fortuneRolls!));
+      expect(result.total).toBe(result.d20 + 10);
+    }
+    const plain = rollStrikeAttack("claws", "Claws", 10, 0, damage, "finisher");
+    expect(plain.fortuneRolls).toBeUndefined();
   });
 });

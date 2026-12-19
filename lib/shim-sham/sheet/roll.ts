@@ -75,10 +75,13 @@ export function formatRollSummary(result: RollResult): string {
   const outcome =
     result.isCrit ? ", crit" : result.isFumble ? ", fumble" : "";
   const breakdown = formatD20Breakdown(result.d20, result.bonus);
+  const fortune = result.fortuneRolls
+    ? `, rolled twice: ${result.fortuneRolls.join(" & ")}`
+    : "";
   const attack = breakdown
     ? `attack ${result.total} (${breakdown})`
     : `attack ${result.total}`;
-  return `${result.label}${mapSuffix}: ${attack}, damage ${result.damageTotal}${outcome}`;
+  return `${result.label}${mapSuffix}: ${attack}${fortune}, damage ${result.damageTotal}${outcome}`;
 }
 
 /** Parse the first numeric bonus from strings like "+12" or "+15/+10/+5". */

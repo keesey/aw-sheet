@@ -55,6 +55,7 @@ export function StrikesSection({
   weapons: unsortedWeapons,
   finisherDice,
   damageMode,
+  fortune,
   attackDelta,
   damagePenalized,
   embedded = false,
@@ -62,6 +63,8 @@ export function StrikesSection({
   weapons: CharacterSheet["static"]["weapons"];
   finisherDice: string;
   damageMode: StrikeDamageMode;
+  /** Roll attacks twice and keep the better (Perfect Finisher). */
+  fortune?: boolean;
   attackDelta: number;
   damagePenalized: boolean;
   embedded?: boolean;
@@ -83,7 +86,7 @@ export function StrikesSection({
             values={w.mapAttacks}
             className={statModClass(attackDelta) ?? undefined}
             rangePenalty={rangePenalty}
-            strikeRoll={{ strikeId: w.id, damage: w.damageProfile, damageMode }}
+            strikeRoll={{ strikeId: w.id, damage: w.damageProfile, damageMode, fortune }}
           />
         </div>
         <div className="strike-damage-row">

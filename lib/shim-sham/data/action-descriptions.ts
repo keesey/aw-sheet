@@ -49,12 +49,9 @@ const ACTION_DESCRIPTIONS: Record<string, string> = {
   "drop-prone": "Fall prone.",
   "dueling-parry":
     "Gain a +2 circumstance bonus to AC until the start of your next turn while you meet the requirements.",
-  "dueling-parry-selfless":
-    "Gain a +2 circumstance bonus to AC until the start of your next turn while you meet the requirements; adjacent allies gain a +1 circumstance bonus to AC (Selfless Parry).",
-  "dueling-riposte":
-    "While benefiting from Dueling Parry, when a creature within reach critically fails a Strike against you, Strike it or attempt to Disarm it.",
-  "dueling-riposte-selfless":
-    "While benefiting from Dueling Parry, when a creature within reach critically fails a Strike against you or an adjacent ally (Selfless Parry), Strike it or attempt to Disarm it.",
+  "targeting-finisher":
+    "Strike; if you hit and deal damage, hinder a body part until the end of your next turn — Arm: enfeebled 2; Head: stupefied 2; Legs: −10-foot status penalty to Speeds. On a critical hit, also enfeebled 1, stupefied 1, or −5 feet for 1 minute.",
+  "perfect-finisher": "Strike, rolling the attack roll twice and using the better result.",
   "mobile-finisher":
     "Stride (or Climb or Fly, if you have that Speed), then Strike.",
   "tumbling-theft":
@@ -86,6 +83,8 @@ const ACTION_DESCRIPTIONS: Record<string, string> = {
     "Make a short horizontal or vertical jump (requires Speed 15+ for horizontal leaps; greater distances use Athletics).",
   "maneuver-in-flight":
     "Attempt an Acrobatics check to perform a difficult maneuver while flying (requires a fly Speed).",
+  "maneuver-in-flight-aerobatics":
+    "Attempt an Acrobatics check to perform a difficult maneuver while flying (requires a fly Speed). Aerobatics Mastery: combine two maneuvers in one action (DC of the hardest + 5), or three if legendary in Acrobatics (DC + 10).",
   "baton-parry": "Gain a +1 circumstance bonus to AC until the start of your next turn.",
   perform: "Attempt a Performance check to fascinate observers.",
   "palm-an-object":
@@ -127,6 +126,8 @@ const ACTION_DESCRIPTIONS: Record<string, string> = {
     "Gain standard cover (+2 AC) or greater cover (+4 AC) until you move, attack, become unconscious, or end the effect.",
   "tumble-through":
     "Stride up to your Speed and attempt an Acrobatics check to move through an enemy's space.",
+  "tumble-through-teamwork":
+    "Stride up to your Speed and attempt an Acrobatics check to move through an enemy's space. On a success, an ally adjacent to that enemy can Step as a reaction, staying adjacent to it (Tumbling Teamwork).",
   trip: "Attempt an Athletics check against the target's Reflex DC to knock them prone.",
   "drive-single":
     "Attempt a Piloting check to move the vehicle up to its Speed with normal turning.",

@@ -8,6 +8,7 @@ export function StrikesPanel({
   weapons,
   finisherDice,
   damageMode,
+  fortune,
   attackDelta,
   damagePenalized,
   onClose,
@@ -16,6 +17,7 @@ export function StrikesPanel({
   weapons: CharacterSheet["static"]["weapons"];
   finisherDice: string;
   damageMode: StrikeDamageMode;
+  fortune?: boolean;
   attackDelta: number;
   damagePenalized: boolean;
   onClose: () => void;
@@ -26,6 +28,7 @@ export function StrikesPanel({
         weapons={weapons}
         finisherDice={finisherDice}
         damageMode={damageMode}
+        fortune={fortune}
         attackDelta={attackDelta}
         damagePenalized={damagePenalized}
         embedded

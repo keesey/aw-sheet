@@ -31,9 +31,14 @@ import { ActionDescription } from "./ActionDescription";
 import { ActionControl } from "./ActionControl";
 import { ActionSpeedNote } from "./ActionSpeedNote";
 
-const PANACHE_ACTION_IDS = new Set(["exemplary-finisher", "confident-finisher", "mobile-finisher"]);
-const FINISHER_STRIKE_ACTION_IDS = new Set(["confident-finisher", "mobile-finisher"]);
-const RIPOSTE_ACTION_IDS = new Set(["opportune-riposte", "dueling-riposte"]);
+const FINISHER_STRIKE_ACTION_IDS = new Set([
+  "confident-finisher",
+  "mobile-finisher",
+  "perfect-finisher",
+  "targeting-finisher",
+]);
+const PANACHE_ACTION_IDS = new Set(["exemplary-finisher", ...FINISHER_STRIKE_ACTION_IDS]);
+const RIPOSTE_ACTION_IDS = new Set(["opportune-riposte"]);
 const EMPTY_LOCKS: ConditionActionLocks = {
   disableAllActions: false,
   disableMove: false,
@@ -203,7 +208,6 @@ function isActionHidden(
       return true;
     }
   }
-  if (action.id === "dueling-riposte" && !runtime?.duelingParry) return true;
   if (
     (action.id === "strike" ||
       FINISHER_STRIKE_ACTION_IDS.has(action.id) ||

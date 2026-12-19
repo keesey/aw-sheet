@@ -16,8 +16,8 @@ export const TUMBLING_THEFT_LEVEL = featLevel("Tumbling Theft");
 /** Circumstance bonus to the Thievery check to Steal after a critical Tumble Through. */
 export const TUMBLING_THEFT_STEAL_BONUS = 1;
 
-/** @see https://2e.aonprd.com/Feats.aspx?ID=6315 */
-export const SELFLESS_PARRY_LEVEL = featLevel("Selfless Parry");
+/** @see https://2e.aonprd.com/Feats.aspx?ID=6167 */
+export const TARGETING_FINISHER_LEVEL = featLevel("Targeting Finisher");
 
 /** @see https://2e.aonprd.com/Feats.aspx?ID=6487 */
 export const INCREDIBLE_SCOUT_LEVEL = featLevel("Incredible Scout");
@@ -31,8 +31,16 @@ export const PREDATORY_CLAWS_LEVEL = featLevel("Predatory (Claws)");
 /** @see https://2e.aonsrd.com/feats/2673-chat-help */
 export const CHAT_HELP_LEVEL = featLevel("Chat, Help!");
 
-/** @see https://2e.aonprd.com/Feats.aspx?ID=4811 */
-export const DUELING_RIPOSTE_LEVEL = featLevel("Dueling Riposte");
+/** @see https://2e.aonprd.com/Feats.aspx?ID=6512 */
+export const TUMBLING_TEAMWORK_LEVEL = featLevel("Tumbling Teamwork");
+
+/** @see https://2e.aonprd.com/Feats.aspx?ID=6174 */
+export const PERFECT_FINISHER_LEVEL = featLevel("Perfect Finisher");
+
+/** @see https://2e.aonsrd.com/feats/2669-aerobatics-mastery */
+export const AEROBATICS_MASTERY_LEVEL = featLevel("Aerobatics Mastery");
+/** Circumstance bonus to Acrobatics checks to Maneuver in Flight. */
+export const AEROBATICS_MASTERY_BONUS = 2;
 
 /** @see https://2e.aonsrd.com/feats/818-incredible-initiative */
 export const INCREDIBLE_INITIATIVE_LEVEL = featLevel("Incredible Initiative");

@@ -7,6 +7,8 @@ export type StrikesOpenOptions = {
   weaponFilter: StrikesWeaponFilter;
   /** Draw and Strike in one action — lists holstered/dropped weapons only. */
   quickDraw?: boolean;
+  /** Roll the attack twice and use the better result (Perfect Finisher). */
+  fortune?: boolean;
 };
 
 export const DEFAULT_STRIKES_OPEN: StrikesOpenOptions = {

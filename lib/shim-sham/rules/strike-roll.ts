@@ -8,6 +8,8 @@ export type StrikeRollResult = {
   label: string;
   mapIndex: number;
   d20: number;
+  /** Both d20s when the attack was rolled twice (fortune); d20 is the better one. */
+  fortuneRolls?: [number, number];
   bonus: number;
   total: number;
   damageMode: StrikeDamageMode;
@@ -99,8 +101,12 @@ export function rollStrikeAttack(
   mapIndex: number,
   damage: StrikeDamageProfile,
   damageMode: StrikeDamageMode,
+  options: { fortune?: boolean } = {},
 ): StrikeRollResult {
-  const d20 = rollD20();
+  const fortuneRolls: [number, number] | undefined = options.fortune
+    ? [rollD20(), rollD20()]
+    : undefined;
+  const d20 = fortuneRolls ? Math.max(...fortuneRolls) : rollD20();
   const isCrit = d20 === 20;
   const isFumble = d20 === 1;
 
@@ -120,6 +126,7 @@ export function rollStrikeAttack(
     label,
     mapIndex,
     d20,
+    ...(fortuneRolls ? { fortuneRolls } : {}),
     bonus,
     total: d20 + bonus,
     damageMode,

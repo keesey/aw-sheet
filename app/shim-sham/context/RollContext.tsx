@@ -14,6 +14,8 @@ type StrikeRollRequest = {
   mapIndex: number;
   damage: StrikeDamageProfile;
   damageMode: StrikeDamageMode;
+  /** Roll the attack twice and use the better result. */
+  fortune?: boolean;
 };
 
 type RollRequest =
@@ -38,6 +40,7 @@ function executeRoll(request: RollRequest): RollResult {
     request.mapIndex,
     request.damage,
     request.damageMode,
+    { fortune: request.fortune },
   );
 }
 

@@ -96,6 +96,11 @@ function CritEffectControl({
   );
 }
 
+/** Index of the d20 kept from a roll-twice (fortune) attack: the higher one. */
+function keptFortuneIndex(rolls: [number, number]): number {
+  return rolls[0] >= rolls[1] ? 0 : 1;
+}
+
 function StrikeRollBody({ result }: { result: Extract<RollResult, { kind: "strike" }> }) {
   const nat = natClass(result.d20);
   const deadlyRolled = result.damageLines.some((line) => line.label.includes("deadly"));
@@ -105,6 +110,25 @@ function StrikeRollBody({ result }: { result: Extract<RollResult, { kind: "strik
       <div className="roll-result__section-label">Attack</div>
       <div className={`roll-result__total${nat ? ` ${nat}` : ""}`}>{result.total}</div>
       <AttackRollBreakdown d20={result.d20} bonus={result.bonus} />
+      {result.fortuneRolls ? (
+        <div className="roll-result__fortune">
+          Rolled twice:{" "}
+          {result.fortuneRolls.map((roll, index) => (
+            <Fragment key={index}>
+              {index > 0 ? ", " : null}
+              <span
+                className={
+                  index === keptFortuneIndex(result.fortuneRolls!)
+                    ? "roll-result__die"
+                    : "roll-result__die--discarded"
+                }
+              >
+                {roll}
+              </span>
+            </Fragment>
+          ))}
+        </div>
+      ) : null}
 
       <div className="roll-result__section-label">Damage</div>
       <table className="roll-damage-table">

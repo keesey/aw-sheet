@@ -136,7 +136,7 @@ export const PROGRESSION: LevelProgression[] = [
     finisherDice: "4d6",
     feats: [
       feat("Tumbling Theft", `${AONP}/Feats.aspx?ID=6513`),
-      feat("Selfless Parry", `${AONP}/Feats.aspx?ID=6315`),
+      feat("Targeting Finisher", `${AONP}/Feats.aspx?ID=6167`),
     ],
   },
   {
@@ -155,7 +155,7 @@ export const PROGRESSION: LevelProgression[] = [
     preciseStrike: 4,
     finisherDice: "4d6",
     feats: [
-      feat("Virtuosic Performer", `${AON}/feats/907-virtuosic-performer`),
+      feat("Chat, Help!", `${AON}/feats/2673-chat-help`),
       feat("Mobile Finisher", `${AONP}/Feats.aspx?ID=6170`),
     ],
   },
@@ -176,8 +176,8 @@ export const PROGRESSION: LevelProgression[] = [
     preciseStrike: 5,
     finisherDice: "5d6",
     feats: [
-      feat("Chat, Help!", `${AON}/feats/2673-chat-help`),
-      feat("Dueling Riposte", `${AONP}/Feats.aspx?ID=4811`),
+      feat("Tumbling Teamwork", `${AONP}/Feats.aspx?ID=6512`),
+      feat("Perfect Finisher", `${AONP}/Feats.aspx?ID=6174`),
     ],
   },
   {
@@ -189,7 +189,7 @@ export const PROGRESSION: LevelProgression[] = [
       feat("Incredible Initiative", `${AON}/feats/818-incredible-initiative`),
       classFeature("Greater Weapon Specialization", SWASHBUCKLER),
       classFeature("Keen Flair", SWASHBUCKLER),
-      feat("Legendary Performer", `${AON}/feats/831-legendary-performer`),
+      feat("Aerobatics Mastery", `${AON}/feats/2669-aerobatics-mastery`),
       classFeature("Vivacious Speed +25", SWASHBUCKLER),
     ],
   },
