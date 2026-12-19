@@ -64,6 +64,11 @@ export type CharacterAction = {
   bonus?: string;
   /** Status bonus already counted in bonus (e.g. Meyel's Melody), shown separately. */
   statusBonus?: number;
+  /**
+   * Circumstance bonus from a feat (not counted in bonus), shown separately.
+   * Doesn't stack with Stylish Combatant's circumstance bonus — the higher applies.
+   */
+  circumstanceBonus?: number;
   combatBonus?: string;
   /** Omit from the sheet until this character level. */
   minLevel?: number;

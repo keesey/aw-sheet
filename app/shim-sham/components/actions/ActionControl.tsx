@@ -150,11 +150,11 @@ export function ActionControl({
       onOpenStrikes({ damageMode: "default", weaponFilter: "all", quickDraw: true });
       return;
     }
-    if (action.id === "confident-finisher") {
+    if (action.id === "confident-finisher" || action.id === "mobile-finisher") {
       onOpenStrikes({ damageMode: "finisher", weaponFilter: "finisher" });
       return;
     }
-    if (action.id === "opportune-riposte") {
+    if (action.id === "opportune-riposte" || action.id === "dueling-riposte") {
       onOpenStrikes({ damageMode: "default", weaponFilter: "melee" });
       return;
     }
@@ -315,7 +315,7 @@ export function ActionControl({
         />
       );
     case "strikes":
-      if (action.id === "opportune-riposte") {
+      if (action.id === "opportune-riposte" || action.id === "dueling-riposte") {
         return (
           <div className="action-riposte-btns">
             <RollBonusButton

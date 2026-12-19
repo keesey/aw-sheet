@@ -996,6 +996,12 @@ button {
   color: var(--accent);
 }
 
+.action-row__note {
+  margin-left: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
 .action-accelerate-label {
   color: var(--accelerate);
 }

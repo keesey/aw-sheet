@@ -13,11 +13,13 @@ import { AonLink } from "../AonLink";
 
 function ExploreActivityRow({
   activity,
+  level,
   bonus,
   statusBonus,
   bonusDelta,
 }: {
   activity: ExplorationActivity;
+  level: number;
   bonus?: number;
   statusBonus?: number;
   bonusDelta: number;
@@ -30,6 +32,9 @@ function ExploreActivityRow({
         <AonLink href={activity.url} className="action-row__link">
           {activity.name}
         </AonLink>
+        {activity.note ? (
+          <span className="action-row__note">{activity.note(level)}</span>
+        ) : null}
       </div>
       {bonus != null ? (
         <div className="action-row__aside">
@@ -77,6 +82,7 @@ export function ExploreSection({
           <ExploreActivityRow
             key={activity.id}
             activity={activity}
+            level={level}
             bonus={bonus}
             statusBonus={statusBonus}
             bonusDelta={bonusDelta}

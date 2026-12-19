@@ -2,6 +2,14 @@ import type { CharacterAction } from "@/lib/types";
 import { actionDescription } from "@/lib/shim-sham/data/action-descriptions";
 import { AON, AONP } from "@/lib/shim-sham/aon";
 import { MEYELS_MELODY_LEVEL } from "@/lib/shim-sham/rules/meyels-melody";
+import {
+  CHAT_HELP_LEVEL,
+  DUELING_RIPOSTE_LEVEL,
+  MOBILE_FINISHER_LEVEL,
+  SELFLESS_PARRY_LEVEL,
+  TUMBLING_THEFT_LEVEL,
+  TUMBLING_THEFT_STEAL_BONUS,
+} from "@/lib/shim-sham/rules/feats";
 
 /** Level at which Shim Sham gains Kip Up; Stand is hidden from this level on. */
 export const KIP_UP_MIN_LEVEL = 7;
@@ -10,6 +18,8 @@ export const KIP_UP_MIN_LEVEL = 7;
 export const QUICK_JUMP_MIN_LEVEL = 8;
 
 export type ShimShamActionContext = {
+  /** Character level, for feats that change an action's text. */
+  level: number;
   skillBonus: (name: string) => string;
   /** Plain skill check: total bonus plus any status bonus to show separately. */
   skillRoll: (name: string) => Pick<CharacterAction, "bonus" | "statusBonus">;
@@ -23,6 +33,7 @@ export type ShimShamActionContext = {
 
 export function buildShimShamActions(ctx: ShimShamActionContext): CharacterAction[] {
   const {
+    level,
     skillBonus,
     skillRoll,
     attackMapBonus,
@@ -33,6 +44,7 @@ export function buildShimShamActions(ctx: ShimShamActionContext): CharacterActio
     stylishBonus,
   } = ctx;
   const pilotingBonus = skillBonus("Piloting");
+  const selflessParry = level >= SELFLESS_PARRY_LEVEL;
   return [
         {
           id: "cardiac-accelerator",
@@ -66,6 +78,16 @@ export function buildShimShamActions(ctx: ShimShamActionContext): CharacterActio
           description: actionDescription("return-to-initiative"),
           url: `${AON}/actions/3-delay`,
           control: "return-to-initiative",
+        },
+        {
+          id: "chat-help",
+          name: "Chat, Help!",
+          cost: "free",
+          description: actionDescription("chat-help"),
+          traits: ["Auditory", "Linguistic", "Visual"],
+          url: `${AON}/feats/2673-chat-help`,
+          ...skillRoll("Performance"),
+          minLevel: CHAT_HELP_LEVEL,
         },
         {
           id: "release",
@@ -134,6 +156,29 @@ export function buildShimShamActions(ctx: ShimShamActionContext): CharacterActio
           traits: ["Bravado", "Swashbuckler"],
           url: `${AONP}/Actions.aspx?ID=2819`,
           control: "strikes",
+        },
+        {
+          id: "dueling-riposte",
+          name: "Dueling Riposte",
+          cost: "reaction",
+          description: actionDescription(
+            selflessParry ? "dueling-riposte-selfless" : "dueling-riposte",
+          ),
+          traits: ["Fighter"],
+          url: `${AONP}/Feats.aspx?ID=4811`,
+          control: "strikes",
+          minLevel: DUELING_RIPOSTE_LEVEL,
+        },
+        {
+          id: "tumbling-theft",
+          name: "Tumbling Theft",
+          cost: "reaction",
+          description: actionDescription("tumbling-theft"),
+          traits: ["Manipulate"],
+          url: `${AONP}/Feats.aspx?ID=6513`,
+          ...skillRoll("Thievery"),
+          circumstanceBonus: TUMBLING_THEFT_STEAL_BONUS,
+          minLevel: TUMBLING_THEFT_LEVEL,
         },
         {
           id: "force-field",
@@ -328,7 +373,9 @@ export function buildShimShamActions(ctx: ShimShamActionContext): CharacterActio
           id: "dueling-parry",
           name: "Dueling Parry",
           cost: "single",
-          description: actionDescription("dueling-parry"),
+          description: actionDescription(
+            selflessParry ? "dueling-parry-selfless" : "dueling-parry",
+          ),
           url: `${AONP}/Feats.aspx?ID=4781`,
           control: "dueling-parry",
         },
@@ -463,6 +510,16 @@ export function buildShimShamActions(ctx: ShimShamActionContext): CharacterActio
           url: `${AONP}/Feats.aspx?ID=5147`,
           ...skillRoll("Performance"),
           combatBonus: stylishBonus,
+        },
+        {
+          id: "mobile-finisher",
+          name: "Mobile Finisher",
+          cost: "single",
+          description: actionDescription("mobile-finisher"),
+          traits: ["Finisher", "Swashbuckler"],
+          url: `${AONP}/Feats.aspx?ID=6170`,
+          control: "strikes",
+          minLevel: MOBILE_FINISHER_LEVEL,
         },
         {
           id: "palm-an-object",

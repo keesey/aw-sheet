@@ -216,6 +216,7 @@ export function buildCharacterSheet(runtime: RuntimeState): CharacterSheet {
   );
   const fortBonus = formatSigned(derived.fort);
   const allActions = buildShimShamActions({
+    level: level.level,
     skillBonus,
     skillRoll,
     attackMapBonus,

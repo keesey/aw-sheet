@@ -2,6 +2,7 @@ import type { SkillEntry } from "@/lib/types";
 import { AON } from "@/lib/shim-sham/aon";
 import { compareByName } from "@/lib/shim-sham/sort";
 import { MEYELS_MELODY_LEVEL } from "@/lib/shim-sham/rules/meyels-melody";
+import { INCREDIBLE_SCOUT_LEVEL } from "@/lib/shim-sham/rules/feats";
 
 export type ExplorationActivity = {
   id: string;
@@ -11,6 +12,8 @@ export type ExplorationActivity = {
   bonusSource?: string;
   /** Replaces bonusSource from this character level onward (e.g. a feat grants a better skill). */
   bonusSourceFromLevel?: { level: number; source: string };
+  /** Short effect note shown beside the activity at this character level. */
+  note?: (level: number) => string;
 };
 
 /**
@@ -77,6 +80,8 @@ export const EXPLORATION_ACTIVITIES: readonly ExplorationActivity[] = [
     id: "scout",
     name: "Scout",
     url: `${AON}/actions/43-scout`,
+    note: (level) =>
+      level >= INCREDIBLE_SCOUT_LEVEL ? "Allies +2 initiative" : "Allies +1 initiative",
   },
   {
     id: "search",

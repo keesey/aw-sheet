@@ -31,7 +31,9 @@ import { ActionDescription } from "./ActionDescription";
 import { ActionControl } from "./ActionControl";
 import { ActionSpeedNote } from "./ActionSpeedNote";
 
-const PANACHE_ACTION_IDS = new Set(["exemplary-finisher", "confident-finisher"]);
+const PANACHE_ACTION_IDS = new Set(["exemplary-finisher", "confident-finisher", "mobile-finisher"]);
+const FINISHER_STRIKE_ACTION_IDS = new Set(["confident-finisher", "mobile-finisher"]);
+const RIPOSTE_ACTION_IDS = new Set(["opportune-riposte", "dueling-riposte"]);
 const EMPTY_LOCKS: ConditionActionLocks = {
   disableAllActions: false,
   disableMove: false,
@@ -74,10 +76,12 @@ function ActionRollBonus({
   level: number;
 }) {
   const rollBonus = isRollBonus(action.bonus) ? action.bonus : null;
-  const combatBonus =
+  const stylishBonus =
     action.combatBonus && stylishCombatantApplies(inEncounter, level)
       ? stylishCombatantBonus(level)
       : 0;
+  // Circumstance bonuses don't stack: the higher of Stylish Combatant and the action's own applies.
+  const combatBonus = Math.max(stylishBonus, action.circumstanceBonus ?? 0);
 
   if (!rollBonus && !combatBonus) {
     return null;
@@ -199,16 +203,18 @@ function isActionHidden(
       return true;
     }
   }
+  if (action.id === "dueling-riposte" && !runtime?.duelingParry) return true;
   if (
-    (action.id === "strike" || action.id === "confident-finisher" || action.id === "opportune-riposte") &&
+    (action.id === "strike" ||
+      FINISHER_STRIKE_ACTION_IDS.has(action.id) ||
+      RIPOSTE_ACTION_IDS.has(action.id)) &&
     runtime
   ) {
-    const pool =
-      action.id === "confident-finisher"
-        ? filterWeaponStrikes(weapons, "finisher")
-        : action.id === "opportune-riposte"
-          ? filterWeaponStrikes(weapons, "melee")
-          : weapons;
+    const pool = FINISHER_STRIKE_ACTION_IDS.has(action.id)
+      ? filterWeaponStrikes(weapons, "finisher")
+      : RIPOSTE_ACTION_IDS.has(action.id)
+        ? filterWeaponStrikes(weapons, "melee")
+        : weapons;
     if (filterDrawnWeaponStrikes(pool, runtime, SHIM_SHAM_CONSUMABLES).length === 0) {
       return true;
     }

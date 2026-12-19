@@ -5,7 +5,7 @@ import {
 } from "@/lib/shim-sham/data/cloud-storage";
 
 /** Always ready; cannot sheathe or drop. */
-export const ALWAYS_DRAWN_STRIKE_IDS = new Set(["tailblade", "jaws"]);
+export const ALWAYS_DRAWN_STRIKE_IDS = new Set(["tailblade", "claws", "jaws"]);
 
 /** Use parent strike's carry state (attached weapon). */
 const CARRY_STATE_PARENT_STRIKE: Record<string, string> = {

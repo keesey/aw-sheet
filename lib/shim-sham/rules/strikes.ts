@@ -5,6 +5,7 @@ import {
   type WeaponGroup,
 } from "@/lib/shim-sham/rules/critical-specialization";
 import { proficiencyBonus, proficiencyRankAtLevel } from "@/lib/shim-sham/rules/proficiency";
+import { PREDATORY_CLAWS_LEVEL } from "@/lib/shim-sham/rules/feats";
 
 const AON = "https://2e.aonsrd.com";
 
@@ -31,6 +32,8 @@ type StrikeDefinition = {
   traits: string[];
   url: string;
   weaponUrl?: string;
+  /** Not available until this character level (e.g. granted by a later feat). */
+  minLevel?: number;
 };
 
 /**
@@ -70,6 +73,21 @@ const SHIM_SHAM_STRIKES: readonly StrikeDefinition[] = [
     traits: ["Flail", "Finesse", "Nonlethal", "Reach", "Trip"],
     url: `${AON}/actions/15-strike`,
     weaponUrl: `${AON}/equipment/weapons/9-battle-ribbon`,
+  },
+  {
+    id: "claws",
+    name: "Claws",
+    category: "unarmed",
+    weaponGroup: "brawling",
+    finesse: true,
+    agile: true,
+    tracking: 0,
+    dice: "1d6",
+    damageType: "S",
+    traits: ["Brawling", "Agile", "Finesse", "Pahtra", "Unarmed"],
+    url: `${AON}/actions/15-strike`,
+    weaponUrl: `${AON}/feats/331-predatory`,
+    minLevel: PREDATORY_CLAWS_LEVEL,
   },
   {
     id: "jaws",
@@ -381,7 +399,9 @@ export function buildWeaponStrikes(
   const rank = weaponRank(snapshot.level);
   const attackDelta = extras.attackDelta ?? (() => 0);
   const strDamageDelta = extras.strDamageDelta ?? 0;
-  return SHIM_SHAM_STRIKES.map((strike) => {
+  return SHIM_SHAM_STRIKES.filter(
+    (strike) => snapshot.level >= (strike.minLevel ?? 1),
+  ).map((strike) => {
     const kickback =
       traitMatches(strike.traits, "kickback")
         ? kickbackAttackPenalty(snapshot.attributes.STR)

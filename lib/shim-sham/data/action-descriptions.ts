@@ -49,6 +49,18 @@ const ACTION_DESCRIPTIONS: Record<string, string> = {
   "drop-prone": "Fall prone.",
   "dueling-parry":
     "Gain a +2 circumstance bonus to AC until the start of your next turn while you meet the requirements.",
+  "dueling-parry-selfless":
+    "Gain a +2 circumstance bonus to AC until the start of your next turn while you meet the requirements; adjacent allies gain a +1 circumstance bonus to AC (Selfless Parry).",
+  "dueling-riposte":
+    "While benefiting from Dueling Parry, when a creature within reach critically fails a Strike against you, Strike it or attempt to Disarm it.",
+  "dueling-riposte-selfless":
+    "While benefiting from Dueling Parry, when a creature within reach critically fails a Strike against you or an adjacent ally (Selfless Parry), Strike it or attempt to Disarm it.",
+  "mobile-finisher":
+    "Stride (or Climb or Fly, if you have that Speed), then Strike.",
+  "tumbling-theft":
+    "When you critically succeed at Tumbling Through an enemy's space, Steal a light or negligible item on its person (not held or in a container) with a +1 circumstance bonus.",
+  "chat-help":
+    "When you roll initiative while Livestreaming, Recall Knowledge about a creature you and your audience can see, using Performance.",
   escape:
     "Attempt an Acrobatics check or unarmed attack roll against an effect's Escape DC to end grabbed, immobilized, or restrained on you.",
   fly: "Move up to your fly Speed through the air.",

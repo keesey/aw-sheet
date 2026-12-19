@@ -10,6 +10,10 @@ import type { SaveFn } from "../../types";
 import { ActionToggle } from "../ActionToggle";
 import { RollBonusButton } from "../RollBonusButton";
 import { AonLink } from "../AonLink";
+import {
+  INCREDIBLE_INITIATIVE_BONUS,
+  INCREDIBLE_INITIATIVE_LEVEL,
+} from "@/lib/shim-sham/rules/feats";
 
 export function StatsGrid({
   data,
@@ -69,6 +73,19 @@ export function StatsGrid({
         >
           {formatSigned(derived.perception)}
         </RollBonusButton>
+        {runtime.level >= INCREDIBLE_INITIATIVE_LEVEL ? (
+          <div className="stat-card__note">
+            <AonLink href="https://2e.aonsrd.com/feats/818-incredible-initiative">Initiative</AonLink>{" "}
+            <RollBonusButton
+              label="Initiative"
+              bonus={derived.perception + INCREDIBLE_INITIATIVE_BONUS}
+              className={statModClass(derived.perception - level.perception)}
+            >
+              {formatSigned(derived.perception)}
+              <span className="action-combat-bonus"> +{INCREDIBLE_INITIATIVE_BONUS}</span>
+            </RollBonusButton>
+          </div>
+        ) : null}
         <div className="stat-card__note">
           {data.senses.map((s, i) => (
             <span key={s.name} className={effects.sensesDisabled ? "stat-penalized" : undefined} style={effects.sensesDisabled ? { textDecoration: "line-through" } : undefined}>
