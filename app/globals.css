@@ -1114,7 +1114,9 @@ button {
   min-height: 0;
   min-width: 0;
   width: 100%;
-  overflow-x: hidden;
+  /* Scroll sideways instead of clipping: in the multi-column layout, content that
+     doesn't fit the available height overflows into extra columns to the right. */
+  overflow-x: auto;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   display: flex;
