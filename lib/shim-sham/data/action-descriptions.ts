@@ -40,6 +40,10 @@ const ACTION_DESCRIPTIONS: Record<string, string> = {
   "dirty-trick": "Attempt a Thievery check against the target's Reflex DC.",
   demoralize:
     "Attempt an Intimidation check against a creature within 30 feet to frighten them.",
+  "demoralize-performance":
+    "Attempt a Performance check (Meyel's Melody) against the Will DC of a creature within 30 feet to frighten them.",
+  "create-a-diversion":
+    "Attempt a Performance check (Meyel's Melody) against the Perception DCs of creatures to become hidden to them until you act.",
   "disable-device":
     "Attempt a Thievery check to disarm a trap or other complex device.",
   "drop-prone": "Fall prone.",

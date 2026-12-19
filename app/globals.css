@@ -992,6 +992,10 @@ button {
   color: var(--danger);
 }
 
+.bonus-status {
+  color: var(--accent);
+}
+
 .action-accelerate-label {
   color: var(--accelerate);
 }
@@ -1448,6 +1452,35 @@ button {
 
 .reload-weapon-modal {
   max-width: 22rem;
+}
+
+.rest-modal {
+  max-width: 24rem;
+}
+
+.rest-modal__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.rest-modal__hint {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.rest-modal__option {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+
+.rest-modal__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
 }
 
 .reload-weapon-modal__body {

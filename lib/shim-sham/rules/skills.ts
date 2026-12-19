@@ -7,6 +7,7 @@ import {
 } from "@/lib/shim-sham/rules/proficiency";
 import { AON } from "@/lib/shim-sham/aon";
 import { compareByName } from "@/lib/shim-sham/sort";
+import { meyelsMelodySkillStatusBonus } from "@/lib/shim-sham/rules/meyels-melody";
 
 export type SkillProgressionChange = {
   name: string;
@@ -106,8 +107,7 @@ const SHIM_SHAM_SKILLS: readonly SkillDefinition[] = [
 ];
 
 /**
- * Skill check modifier = key attribute modifier + proficiency bonus.
- * Other bonuses and penalties are currently 0 for every skill.
+ * Skill check modifier = key attribute modifier + proficiency bonus (before status bonuses).
  * @see https://2e.aonsrd.com/rules/348-skill-checks
  */
 function skillCheckBonus(
@@ -146,11 +146,16 @@ export function skillChangesAtLevel(level: number): SkillProgressionChange[] {
 export function buildSkillEntries(snapshot: LevelSnapshot): SkillEntry[] {
   return SHIM_SHAM_SKILLS.map((skill) => {
     const proficiency = proficiencyRankAtLevel(skill.ranks, snapshot.level);
+    // Meyel's Melody: +2 status to Performance from level 9.
+    const statusBonus = meyelsMelodySkillStatusBonus(skill.name, snapshot.level);
     return {
       name: skill.name,
       proficiency,
       url: skill.url,
-      bonus: skillCheckBonus(snapshot.attributes[skill.keyAttribute], proficiency, snapshot.level),
+      bonus:
+        skillCheckBonus(snapshot.attributes[skill.keyAttribute], proficiency, snapshot.level) +
+        statusBonus,
+      ...(statusBonus ? { statusBonus } : {}),
     };
   });
 }

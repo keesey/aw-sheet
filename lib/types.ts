@@ -44,7 +44,10 @@ export type AttributeKey = "STR" | "DEX" | "CON" | "INT" | "WIS" | "CHA";
 
 export type SkillEntry = {
   name: string;
+  /** Total check modifier, including statusBonus. */
   bonus: number;
+  /** Status bonus already counted in bonus (e.g. Meyel's Melody), shown separately. */
+  statusBonus?: number;
   proficiency: ProficiencyRank;
   url: string;
 };
@@ -59,6 +62,8 @@ export type CharacterAction = {
   traits?: string[];
   url: string;
   bonus?: string;
+  /** Status bonus already counted in bonus (e.g. Meyel's Melody), shown separately. */
+  statusBonus?: number;
   combatBonus?: string;
   /** Omit from the sheet until this character level. */
   minLevel?: number;

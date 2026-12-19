@@ -1,6 +1,7 @@
 import type { SkillEntry } from "@/lib/types";
 import { AON } from "@/lib/shim-sham/aon";
 import { compareByName } from "@/lib/shim-sham/sort";
+import { MEYELS_MELODY_LEVEL } from "@/lib/shim-sham/rules/meyels-melody";
 
 export type ExplorationActivity = {
   id: string;
@@ -8,6 +9,8 @@ export type ExplorationActivity = {
   url: string;
   /** Skill name from the sheet, or "Perception" for the Perception modifier. */
   bonusSource?: string;
+  /** Replaces bonusSource from this character level onward (e.g. a feat grants a better skill). */
+  bonusSourceFromLevel?: { level: number; source: string };
 };
 
 /**
@@ -55,6 +58,7 @@ export const EXPLORATION_ACTIVITIES: readonly ExplorationActivity[] = [
     name: "Make an Impression",
     url: `${AON}/actions/82-make-an-impression`,
     bonusSource: "Diplomacy",
+    bonusSourceFromLevel: { level: MEYELS_MELODY_LEVEL, source: "Performance" },
   },
   {
     id: "navigate",
@@ -88,18 +92,32 @@ export const EXPLORATION_ACTIVITIES: readonly ExplorationActivity[] = [
   },
 ];
 
+/** Skill name (or "Perception") the activity rolls at this character level. */
+export function explorationActivityBonusSource(
+  activity: ExplorationActivity,
+  level: number,
+): string | undefined {
+  const override = activity.bonusSourceFromLevel;
+  if (override && level >= override.level) {
+    return override.source;
+  }
+  return activity.bonusSource;
+}
+
 export function explorationActivityBonus(
   activity: ExplorationActivity,
+  level: number,
   skills: SkillEntry[],
   perception: number,
 ): number | undefined {
-  if (!activity.bonusSource) {
+  const source = explorationActivityBonusSource(activity, level);
+  if (!source) {
     return undefined;
   }
-  if (activity.bonusSource === "Perception") {
+  if (source === "Perception") {
     return perception;
   }
-  return skills.find((entry) => entry.name === activity.bonusSource)?.bonus;
+  return skills.find((entry) => entry.name === source)?.bonus;
 }
 
 export function orderedExplorationActivities(

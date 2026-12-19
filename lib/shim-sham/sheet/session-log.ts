@@ -58,7 +58,7 @@ export function sessionLogLineForSave(
   context: SessionLogContext,
 ): string | null {
   if (body.action === "rest") {
-    return "REST (8 hours)";
+    return body.music ? "REST (8 hours, with music)" : "REST (8 hours)";
   }
 
   const nextConditions = parseConditions(body.conditions);

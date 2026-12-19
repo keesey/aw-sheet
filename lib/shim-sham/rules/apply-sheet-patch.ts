@@ -1,5 +1,6 @@
 import { normalizeConditions } from "@/lib/shim-sham/rules/conditions";
 import { applyRecoveryCheck } from "@/lib/shim-sham/rules/recovery-check";
+import { meyelsMelodyRestHealing } from "@/lib/shim-sham/rules/meyels-melody";
 import { shouldClearCoverForUnconscious } from "@/lib/shim-sham/rules/cover";
 import {
   adjustCurrentHpForDrainedChange,
@@ -52,7 +53,8 @@ export function applySheetPatch(previous: RuntimeState, body: SheetPatch): Runti
   if (body.action === "rest") {
     const snapshot = requireLevelSnapshot(runtime.level);
     const conMod = Math.max(1, snapshot.attributes.CON);
-    const heal = conMod * runtime.level;
+    const heal =
+      conMod * runtime.level + meyelsMelodyRestHealing(runtime.level, body.music === true);
     const startHp = typeof body.currentHp === "number" ? body.currentHp : runtime.currentHp;
     const incoming = Array.isArray(body.conditions) ? body.conditions : runtime.conditions;
     const conditions = tickRestConditions(normalizeConditions(incoming));

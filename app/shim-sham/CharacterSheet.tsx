@@ -20,6 +20,7 @@ import {
 } from "@/lib/shim-sham/rules/strike-open-options";
 import type { Panel } from "./types";
 import { CharacterSheetView } from "./CharacterSheetView";
+import { RestModal } from "./components/panels/RestModal";
 
 export default function CharacterSheet() {
   const { sheet, kvConfigured, loading, needsUnlock, error, save, retryLoad } =
@@ -31,6 +32,7 @@ export default function CharacterSheet() {
   const [areaWeaponsOpen, setAreaWeaponsOpen] = useState(false);
   const [hpDeltaInput, setHpDeltaInput] = useState("");
   const [creditInput, setCreditInput] = useState("");
+  const [restOpen, setRestOpen] = useState(false);
 
   const {
     notesDraft,
@@ -106,17 +108,17 @@ export default function CharacterSheet() {
     [hpDeltaInput, saveSheet, vm],
   );
 
-  const handleRest = useCallback(() => {
-    if (
-      !confirm(
-        "Rest for 8 hours? Heals CON×level HP, resets daily abilities, and clears panache.",
-      )
-    ) {
-      return;
-    }
-    if (!sheet) return;
-    void saveSheet(restPatch(sheet.runtime));
-  }, [saveSheet, sheet]);
+  const handleRest = useCallback(() => setRestOpen(true), []);
+  const closeRest = useCallback(() => setRestOpen(false), []);
+
+  const confirmRest = useCallback(
+    (music: boolean) => {
+      setRestOpen(false);
+      if (!sheet) return;
+      void saveSheet(restPatch(sheet.runtime, music));
+    },
+    [saveSheet, sheet],
+  );
 
   if (needsUnlock) {
     return <UnlockGate onUnlocked={retryLoad} />;
@@ -163,6 +165,14 @@ export default function CharacterSheet() {
         onRest={handleRest}
         onApplyHpDelta={applyHpDelta}
       />
+      {restOpen ? (
+        <RestModal
+          level={sheet.runtime.level}
+          conModifier={sheet.level.attributes.CON}
+          onConfirm={confirmRest}
+          onClose={closeRest}
+        />
+      ) : null}
     </RollProvider>
   );
 }

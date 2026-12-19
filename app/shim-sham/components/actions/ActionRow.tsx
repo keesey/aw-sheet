@@ -24,6 +24,7 @@ import type { StrikesOpenOptions } from "@/lib/shim-sham/rules/strike-open-optio
 import type { SaveFn } from "../../types";
 import { MapRollButtons } from "../MapRollButtons";
 import { RollBonusButton } from "../RollBonusButton";
+import { BonusBreakdown } from "../BonusBreakdown";
 import { ActionCostIcon } from "../icons/ActionCostIcon";
 import { AonLink } from "../AonLink";
 import { ActionDescription } from "./ActionDescription";
@@ -96,20 +97,26 @@ function ActionRollBonus({
     );
   }
 
-  const numericBonus =
-    (rollBonus ? parseRollBonusString(rollBonus) : 0) + combatBonus;
+  const statusBonus = action.statusBonus ?? 0;
+  const baseBonus = rollBonus ? parseRollBonusString(rollBonus) : 0;
 
   return (
     <RollBonusButton
       label={action.name}
-      bonus={numericBonus}
+      bonus={baseBonus + combatBonus}
       className="action-name__bonus"
       endsCover={endsCover}
     >
-      {rollBonus}
-      {combatBonus > 0 ? (
-        <span className="action-combat-bonus"> +{combatBonus}</span>
-      ) : null}
+      {rollBonus && statusBonus === 0 ? (
+        <>
+          {rollBonus}
+          {combatBonus > 0 ? (
+            <span className="action-combat-bonus"> +{combatBonus}</span>
+          ) : null}
+        </>
+      ) : (
+        <BonusBreakdown total={baseBonus} statusBonus={statusBonus} combatBonus={combatBonus} />
+      )}
     </RollBonusButton>
   );
 }

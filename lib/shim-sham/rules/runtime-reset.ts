@@ -54,15 +54,23 @@ export function applyEncounterOffReset(runtime: RuntimeState): RuntimeState {
   return { ...runtime, ...explorationResetFields() };
 }
 
-/** Client patch for an 8-hour rest; server applies healing and full reset. */
-export function restPatch(runtime: RuntimeState): {
+/**
+ * Client patch for an 8-hour rest; server applies healing and full reset.
+ * `music`: listened to music while resting (Meyel's Melody adds level to HP regained).
+ */
+export function restPatch(
+  runtime: RuntimeState,
+  music = false,
+): {
   action: "rest";
   currentHp: number;
   conditions: RuntimeState["conditions"];
+  music?: true;
 } {
   return {
     action: "rest",
     currentHp: runtime.currentHp,
     conditions: runtime.conditions,
+    ...(music ? { music: true as const } : {}),
   };
 }

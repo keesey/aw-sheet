@@ -2,10 +2,10 @@
 
 import type { MutableRefObject } from "react";
 import type { CharacterSheet } from "@/lib/types";
-import { formatSignedBonus } from "@/lib/shim-sham/rules/skills";
 import { statModClass } from "../../ui/format";
 import type { SaveFn } from "../../types";
 import { RollBonusButton } from "../RollBonusButton";
+import { BonusBreakdown } from "../BonusBreakdown";
 import { AonLink } from "../AonLink";
 import { MaskIcon } from "../icons/MaskIcon";
 
@@ -41,7 +41,7 @@ export function SkillsSection({
                 bonus={s.bonus}
                 className={statModClass(skillDelta[s.name] ?? 0)}
               >
-                {formatSignedBonus(s.bonus)}
+                <BonusBreakdown total={s.bonus} statusBonus={s.statusBonus} />
               </RollBonusButton>
             </div>
           ))}

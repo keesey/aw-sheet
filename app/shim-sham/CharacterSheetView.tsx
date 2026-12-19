@@ -195,6 +195,7 @@ export function CharacterSheetView({
             />
           ) : (
             <ExploreSection
+              level={runtime.level}
               skills={data.skills}
               skillDelta={skillConditionDelta}
               perception={derived.perception}

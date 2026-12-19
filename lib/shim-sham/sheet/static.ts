@@ -184,6 +184,10 @@ export function buildCharacterSheet(runtime: RuntimeState): CharacterSheet {
     bonus: skill.bonus + (effects.skillDelta[skill.name] ?? 0),
   }));
   const skillBonus = (name: string) => formatSigned(skillBonusByName(allSkills, name));
+  const skillRoll = (name: string) => {
+    const statusBonus = allSkills.find((skill) => skill.name === name)?.statusBonus;
+    return { bonus: skillBonus(name), ...(statusBonus ? { statusBonus } : {}) };
+  };
   const attackMapBonus = (bonus: string) => formatSkillAttackMapBonus(bonus);
   const acrobaticsSkill = allSkills.find((skill) => skill.name === "Acrobatics");
   if (!acrobaticsSkill) {
@@ -213,6 +217,7 @@ export function buildCharacterSheet(runtime: RuntimeState): CharacterSheet {
   const fortBonus = formatSigned(derived.fort);
   const allActions = buildShimShamActions({
     skillBonus,
+    skillRoll,
     attackMapBonus,
     escapeMapBonus,
     grabAnEdgeBonus,

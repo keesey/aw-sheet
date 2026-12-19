@@ -1,22 +1,25 @@
 import type { SkillEntry } from "@/lib/types";
-import { formatSignedBonus } from "@/lib/shim-sham/rules/skills";
 import {
   EXPLORATION_ACTIVITIES,
   explorationActivityBonus,
+  explorationActivityBonusSource,
   orderedExplorationActivities,
   type ExplorationActivity,
 } from "@/lib/shim-sham/data/exploration-activities";
 import { statModClass } from "../../ui/format";
 import { RollBonusButton } from "../RollBonusButton";
+import { BonusBreakdown } from "../BonusBreakdown";
 import { AonLink } from "../AonLink";
 
 function ExploreActivityRow({
   activity,
   bonus,
+  statusBonus,
   bonusDelta,
 }: {
   activity: ExplorationActivity;
   bonus?: number;
+  statusBonus?: number;
   bonusDelta: number;
 }) {
   const className = "action-row action-row--compact action-row--split";
@@ -35,7 +38,7 @@ function ExploreActivityRow({
             bonus={bonus}
             className={`action-name__bonus ${statModClass(bonusDelta) ?? ""}`.trim()}
           >
-            {formatSignedBonus(bonus)}
+            <BonusBreakdown total={bonus} statusBonus={statusBonus} />
           </RollBonusButton>
         </div>
       ) : null}
@@ -44,11 +47,13 @@ function ExploreActivityRow({
 }
 
 export function ExploreSection({
+  level,
   skills,
   skillDelta,
   perception,
   perceptionDelta,
 }: {
+  level: number;
   skills: SkillEntry[];
   skillDelta: Record<string, number>;
   perception: number;
@@ -62,19 +67,18 @@ export function ExploreSection({
         Activities
       </div>
       {activities.map((activity) => {
-        const bonus = explorationActivityBonus(activity, skills, perception);
+        const source = explorationActivityBonusSource(activity, level);
+        const bonus = explorationActivityBonus(activity, level, skills, perception);
+        const statusBonus = skills.find((entry) => entry.name === source)?.statusBonus;
         const bonusDelta =
-          activity.bonusSource === "Perception"
-            ? perceptionDelta
-            : activity.bonusSource
-              ? skillDelta[activity.bonusSource] ?? 0
-              : 0;
+          source === "Perception" ? perceptionDelta : source ? skillDelta[source] ?? 0 : 0;
 
         return (
           <ExploreActivityRow
             key={activity.id}
             activity={activity}
             bonus={bonus}
+            statusBonus={statusBonus}
             bonusDelta={bonusDelta}
           />
         );

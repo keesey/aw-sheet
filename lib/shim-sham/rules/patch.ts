@@ -24,6 +24,8 @@ export type SheetPatch = Partial<RuntimeState> & {
   action?: SheetPatchAction;
   delta?: number;
   d20?: number;
+  /** Rest only: listened to music while resting (Meyel's Melody). */
+  music?: boolean;
 };
 
 export type PatchUpdater = (runtime: RuntimeState) => SheetPatch;
@@ -184,6 +186,9 @@ export function parseSheetPatch(body: unknown): SheetPatch | null {
 
   const d20 = parseNumber(body.d20);
   if (d20 !== undefined) patch.d20 = d20;
+
+  const music = parseBoolean(body.music);
+  if (music !== undefined) patch.music = music;
 
   const currentHp = parseNumber(body.currentHp);
   if (currentHp !== undefined) patch.currentHp = Math.floor(currentHp);

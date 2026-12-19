@@ -35,13 +35,20 @@ const SERVER_OWNED_FIELDS = new Set<keyof RuntimeState>([
   "forceFieldActive",
 ]);
 
-const ACTION_INPUT_FIELDS = new Set(["delta", "d20", "currentHp", "forceFieldHp", "conditions"]);
+const ACTION_INPUT_FIELDS = new Set([
+  "delta",
+  "d20",
+  "music",
+  "currentHp",
+  "forceFieldHp",
+  "conditions",
+]);
 
 /** Action inputs and companion fields must not be auto-merged before the handler runs. */
 const ACTION_INPUT_ONLY = new Set(["currentHp", "forceFieldHp", "conditions"]);
 
 const ACTION_ALLOWED_INPUTS: Record<SheetPatchAction, ReadonlySet<string>> = {
-  rest: new Set(["currentHp", "conditions"]),
+  rest: new Set(["currentHp", "conditions", "music"]),
   "level-up": new Set(),
   "activate-force-field": new Set(),
   "deactivate-force-field": new Set(),

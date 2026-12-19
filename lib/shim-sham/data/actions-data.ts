@@ -1,6 +1,7 @@
 import type { CharacterAction } from "@/lib/types";
 import { actionDescription } from "@/lib/shim-sham/data/action-descriptions";
 import { AON, AONP } from "@/lib/shim-sham/aon";
+import { MEYELS_MELODY_LEVEL } from "@/lib/shim-sham/rules/meyels-melody";
 
 /** Level at which Shim Sham gains Kip Up; Stand is hidden from this level on. */
 export const KIP_UP_MIN_LEVEL = 7;
@@ -10,6 +11,8 @@ export const QUICK_JUMP_MIN_LEVEL = 8;
 
 export type ShimShamActionContext = {
   skillBonus: (name: string) => string;
+  /** Plain skill check: total bonus plus any status bonus to show separately. */
+  skillRoll: (name: string) => Pick<CharacterAction, "bonus" | "statusBonus">;
   attackMapBonus: (bonus: string) => string;
   escapeMapBonus: string;
   grabAnEdgeBonus: string;
@@ -21,6 +24,7 @@ export type ShimShamActionContext = {
 export function buildShimShamActions(ctx: ShimShamActionContext): CharacterAction[] {
   const {
     skillBonus,
+    skillRoll,
     attackMapBonus,
     escapeMapBonus,
     grabAnEdgeBonus,
@@ -198,7 +202,7 @@ export function buildShimShamActions(ctx: ShimShamActionContext): CharacterActio
           description: actionDescription("disable-device"),
           traits: ["Manipulate"],
           url: `${AON}/actions/108-disable-a-device`,
-          bonus: skillBonus("Thievery"),
+          ...skillRoll("Thievery"),
         },
         {
           id: "high-jump-two-actions",
@@ -207,7 +211,7 @@ export function buildShimShamActions(ctx: ShimShamActionContext): CharacterActio
           description: actionDescription("high-jump"),
           traits: ["Move"],
           url: `${AON}/actions/65-high-jump`,
-          bonus: skillBonus("Athletics"),
+          ...skillRoll("Athletics"),
           maxLevel: QUICK_JUMP_MIN_LEVEL - 1,
         },
         {
@@ -217,7 +221,7 @@ export function buildShimShamActions(ctx: ShimShamActionContext): CharacterActio
           description: actionDescription("high-jump-quick"),
           traits: ["Move"],
           url: `${AON}/actions/65-high-jump`,
-          bonus: skillBonus("Athletics"),
+          ...skillRoll("Athletics"),
           minLevel: QUICK_JUMP_MIN_LEVEL,
         },
         {
@@ -227,7 +231,7 @@ export function buildShimShamActions(ctx: ShimShamActionContext): CharacterActio
           description: actionDescription("long-jump"),
           traits: ["Move"],
           url: `${AON}/actions/66-long-jump`,
-          bonus: skillBonus("Athletics"),
+          ...skillRoll("Athletics"),
           maxLevel: QUICK_JUMP_MIN_LEVEL - 1,
         },
         {
@@ -237,7 +241,7 @@ export function buildShimShamActions(ctx: ShimShamActionContext): CharacterActio
           description: actionDescription("long-jump-quick"),
           traits: ["Move"],
           url: `${AON}/actions/66-long-jump`,
-          bonus: skillBonus("Athletics"),
+          ...skillRoll("Athletics"),
           minLevel: QUICK_JUMP_MIN_LEVEL,
         },
         {
@@ -282,13 +286,34 @@ export function buildShimShamActions(ctx: ShimShamActionContext): CharacterActio
           bonus: attackMapBonus(skillBonus("Thievery")),
         },
         {
+          id: "create-a-diversion",
+          name: "Create a Diversion",
+          cost: "single",
+          description: actionDescription("create-a-diversion"),
+          traits: ["Mental"],
+          url: `${AON}/actions/77-create-a-diversion`,
+          ...skillRoll("Performance"),
+          minLevel: MEYELS_MELODY_LEVEL,
+        },
+        {
           id: "demoralize",
           name: "Demoralize",
           cost: "single",
           description: actionDescription("demoralize"),
           traits: ["Auditory", "Concentrate", "Emotion", "Fear", "Mental"],
           url: `${AON}/actions/85-demoralize`,
-          bonus: skillBonus("Intimidation"),
+          ...skillRoll("Intimidation"),
+          maxLevel: MEYELS_MELODY_LEVEL - 1,
+        },
+        {
+          id: "demoralize-performance",
+          name: "Demoralize",
+          cost: "single",
+          description: actionDescription("demoralize-performance"),
+          traits: ["Auditory", "Concentrate", "Emotion", "Fear", "Mental"],
+          url: `${AON}/actions/85-demoralize`,
+          ...skillRoll("Performance"),
+          minLevel: MEYELS_MELODY_LEVEL,
         },
         {
           id: "drop-prone",
@@ -340,7 +365,7 @@ export function buildShimShamActions(ctx: ShimShamActionContext): CharacterActio
           description: actionDescription("hide"),
           traits: ["Secret"],
           url: `${AON}/actions/101-hide`,
-          bonus: skillBonus("Stealth"),
+          ...skillRoll("Stealth"),
         },
         {
           id: "interact",
@@ -401,7 +426,7 @@ export function buildShimShamActions(ctx: ShimShamActionContext): CharacterActio
           description: actionDescription("leading-dance"),
           traits: ["Bravado", "Move", "Swashbuckler"],
           url: `${AONP}/Feats.aspx?ID=6149`,
-          bonus: skillBonus("Performance"),
+          ...skillRoll("Performance"),
           combatBonus: stylishBonus,
         },
         {
@@ -419,7 +444,7 @@ export function buildShimShamActions(ctx: ShimShamActionContext): CharacterActio
           description: actionDescription("maneuver-in-flight"),
           traits: ["Move"],
           url: `${AON}/actions/59-maneuver-in-flight`,
-          bonus: skillBonus("Acrobatics"),
+          ...skillRoll("Acrobatics"),
         },
         {
           id: "baton-parry",
@@ -436,7 +461,7 @@ export function buildShimShamActions(ctx: ShimShamActionContext): CharacterActio
           description: actionDescription("perform"),
           traits: ["Bravado", "Concentrate", "Incapacitation"],
           url: `${AONP}/Feats.aspx?ID=5147`,
-          bonus: skillBonus("Performance"),
+          ...skillRoll("Performance"),
           combatBonus: stylishBonus,
         },
         {
@@ -446,7 +471,7 @@ export function buildShimShamActions(ctx: ShimShamActionContext): CharacterActio
           description: actionDescription("palm-an-object"),
           traits: ["Manipulate"],
           url: `${AON}/actions/106-palm-an-object`,
-          bonus: skillBonus("Thievery"),
+          ...skillRoll("Thievery"),
         },
         {
           id: "point-out",
@@ -488,7 +513,7 @@ export function buildShimShamActions(ctx: ShimShamActionContext): CharacterActio
           description: actionDescription("request"),
           traits: ["Auditory", "Concentrate", "Linguistic", "Mental"],
           url: `${AON}/actions/83-request`,
-          bonus: skillBonus("Diplomacy"),
+          ...skillRoll("Diplomacy"),
         },
         {
           id: "retch",
@@ -523,7 +548,7 @@ export function buildShimShamActions(ctx: ShimShamActionContext): CharacterActio
           description: actionDescription("sneak"),
           traits: ["Move", "Secret"],
           url: `${AON}/actions/102-sneak`,
-          bonus: skillBonus("Stealth"),
+          ...skillRoll("Stealth"),
         },
         {
           id: "stand",
@@ -541,7 +566,7 @@ export function buildShimShamActions(ctx: ShimShamActionContext): CharacterActio
           description: actionDescription("steal"),
           traits: ["Manipulate"],
           url: `${AON}/actions/107-steal`,
-          bonus: skillBonus("Thievery"),
+          ...skillRoll("Thievery"),
         },
         {
           id: "step",
@@ -566,7 +591,7 @@ export function buildShimShamActions(ctx: ShimShamActionContext): CharacterActio
           description: actionDescription("swim"),
           traits: ["Move"],
           url: `${AON}/actions/69-swim`,
-          bonus: skillBonus("Athletics"),
+          ...skillRoll("Athletics"),
         },
         {
           id: "take-cover",
@@ -583,7 +608,7 @@ export function buildShimShamActions(ctx: ShimShamActionContext): CharacterActio
           description: actionDescription("tumble-through"),
           traits: ["Bravado", "Move"],
           url: `${AONP}/Actions.aspx?ID=2370`,
-          bonus: skillBonus("Acrobatics"),
+          ...skillRoll("Acrobatics"),
           combatBonus: stylishBonus,
         },
         {
@@ -602,7 +627,7 @@ export function buildShimShamActions(ctx: ShimShamActionContext): CharacterActio
           description: actionDescription("board"),
           traits: ["Move"],
           url: `${AON}/actions/210-board`,
-          bonus: skillBonus("Acrobatics"),
+          ...skillRoll("Acrobatics"),
           actionGroup: "piloting",
         },
         {
