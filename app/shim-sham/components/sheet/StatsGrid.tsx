@@ -110,6 +110,7 @@ export function StatsGrid({
           <span className="stat-label">Will</span>
           <RollBonusButton
             label="Fortitude"
+            savingThrow
             bonus={derived.fort}
             className={`stat-value ${statModClass(derived.fort - level.fort) ?? ""}`.trim()}
           >
@@ -117,6 +118,7 @@ export function StatsGrid({
           </RollBonusButton>
           <RollBonusButton
             label="Reflex"
+            savingThrow
             bonus={derived.reflex}
             className={`stat-value ${statModClass(derived.reflex - level.reflex) ?? ""}`.trim()}
           >
@@ -124,6 +126,7 @@ export function StatsGrid({
           </RollBonusButton>
           <RollBonusButton
             label="Will"
+            savingThrow
             bonus={derived.will}
             className={`stat-value ${statModClass(derived.will - level.will) ?? ""}`.trim()}
           >

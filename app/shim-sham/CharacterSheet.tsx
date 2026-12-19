@@ -7,7 +7,8 @@ import { useCharacterSheet } from "./hooks/useCharacterSheet";
 import { deriveSheetViewModel } from "@/lib/shim-sham/sheet/sheet-view-model";
 import { useSheetNotes } from "./hooks/useSheetNotes";
 import { useSheetSave } from "./hooks/useSheetSave";
-import { RollProvider } from "./context/RollContext";
+import { RollProvider, type CharmedLifeOptions } from "./context/RollContext";
+import { hasCharmedLife } from "@/lib/shim-sham/rules/charmed-life";
 import { UnlockGate } from "./components/UnlockGate";
 import { formatRollSummary, type RollResult } from "@/lib/shim-sham/sheet/roll";
 import { SHIM_SHAM_CONSUMABLES } from "@/lib/shim-sham/data/inventory";
@@ -51,6 +52,17 @@ export default function CharacterSheet() {
   );
 
   const vm = useMemo(() => (sheet ? deriveSheetViewModel(sheet) : null), [sheet]);
+
+  const level = sheet?.runtime.level;
+  const inEncounter = sheet?.runtime.encounter ?? false;
+  const charmedLife = useMemo<CharmedLifeOptions>(
+    () => ({
+      available: level != null && hasCharmedLife(level),
+      inEncounter,
+      onGainPanache: () => void saveSheet({ panache: true }),
+    }),
+    [level, inEncounter, saveSheet],
+  );
 
   const handleRollResult = useCallback(
     (result: RollResult) => {
@@ -141,7 +153,7 @@ export default function CharacterSheet() {
   }
 
   return (
-    <RollProvider onRollResult={handleRollResult}>
+    <RollProvider onRollResult={handleRollResult} charmedLife={charmedLife}>
       <CharacterSheetView
         vm={vm}
         kvConfigured={kvConfigured}

@@ -12,6 +12,7 @@ export function RollBonusButton({
   onRoll,
   disabled = false,
   endsCover = false,
+  savingThrow = false,
 }: {
   label: string;
   bonus: number;
@@ -21,8 +22,10 @@ export function RollBonusButton({
   onRoll?: () => void;
   disabled?: boolean;
   endsCover?: boolean;
+  /** Saving throw: offer Charmed Life before rolling. */
+  savingThrow?: boolean;
 }) {
-  const { openRoll } = useRoll();
+  const { openRoll, openSave } = useRoll();
 
   return (
     <button
@@ -37,6 +40,8 @@ export function RollBonusButton({
         if (disabled) return;
         if (onRoll) {
           onRoll();
+        } else if (savingThrow) {
+          openSave(label, bonus);
         } else {
           openRoll(label, bonus, { endsCover });
         }

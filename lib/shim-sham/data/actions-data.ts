@@ -591,6 +591,7 @@ export function buildShimShamActions(ctx: ShimShamActionContext): CharacterActio
           description: actionDescription("retch"),
           url: `${AON}/conditions/35-sickened`,
           bonus: fortBonus,
+          savingThrow: true,
         },
         {
           id: "seek",

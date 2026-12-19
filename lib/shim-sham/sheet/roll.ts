@@ -17,6 +17,8 @@ export type CheckRollResult = {
   total: number;
   /** Take Cover ends when using an attack action. */
   endsCover?: boolean;
+  /** Saving throw rolled with Charmed Life (bonus already includes its +2). */
+  charmedLife?: boolean;
 };
 
 export type RollResult = CheckRollResult | StrikeRollResult;
@@ -43,7 +45,7 @@ export function rollDiceNotation(notation: string): { rolls: number[]; total: nu
 export function rollCheck(
   label: string,
   bonus: number,
-  options?: { endsCover?: boolean },
+  options?: { endsCover?: boolean; charmedLife?: boolean },
 ): CheckRollResult {
   const d20 = rollD20();
   return {
@@ -53,6 +55,7 @@ export function rollCheck(
     bonus,
     total: d20 + bonus,
     endsCover: options?.endsCover,
+    ...(options?.charmedLife ? { charmedLife: true } : {}),
   };
 }
 
@@ -65,10 +68,9 @@ function formatD20Breakdown(d20: number, bonus: number): string | null {
 /** One-line summary for session notes. */
 export function formatRollSummary(result: RollResult): string {
   if (result.kind === "check") {
+    const label = result.charmedLife ? `${result.label} (Charmed Life)` : result.label;
     const breakdown = formatD20Breakdown(result.d20, result.bonus);
-    return breakdown
-      ? `${result.label}: ${result.total} (${breakdown})`
-      : `${result.label}: ${result.total}`;
+    return breakdown ? `${label}: ${result.total} (${breakdown})` : `${label}: ${result.total}`;
   }
 
   const mapSuffix = result.mapIndex > 0 ? ` (MAP ${result.mapIndex + 1})` : "";

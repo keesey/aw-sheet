@@ -69,6 +69,8 @@ export type CharacterAction = {
    * Doesn't stack with Stylish Combatant's circumstance bonus — the higher applies.
    */
   circumstanceBonus?: number;
+  /** The roll is a saving throw (offers Charmed Life first). */
+  savingThrow?: boolean;
   combatBonus?: string;
   /** Omit from the sheet until this character level. */
   minLevel?: number;

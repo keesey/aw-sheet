@@ -2145,6 +2145,29 @@ button {
   margin-top: 1.25rem;
 }
 
+.charmed-life-prompt {
+  max-width: 24rem;
+}
+
+.charmed-life-prompt__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.charmed-life-prompt__hint {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.charmed-life-prompt__actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
 .unlock-gate {
   min-height: 100dvh;
   display: grid;

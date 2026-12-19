@@ -115,6 +115,7 @@ function ActionRollBonus({
       bonus={baseBonus + combatBonus}
       className="action-name__bonus"
       endsCover={endsCover}
+      savingThrow={action.savingThrow}
     >
       {rollBonus && statusBonus === 0 ? (
         <>

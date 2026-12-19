@@ -23,6 +23,9 @@ function CheckRollBody({ result }: { result: Extract<RollResult, { kind: "check"
     <>
       <div className={`roll-result__total${nat ? ` ${nat}` : ""}`}>{result.total}</div>
       <AttackRollBreakdown d20={result.d20} bonus={result.bonus} />
+      {result.charmedLife ? (
+        <div className="roll-result__fortune">Includes +2 from Charmed Life</div>
+      ) : null}
     </>
   );
 }
@@ -179,10 +182,13 @@ export function RollResultModal({
   result,
   onClose,
   onReroll,
+  onGainPanache,
 }: {
   result: RollResult;
   onClose: () => void;
   onReroll: () => void;
+  /** Charmed Life: shown when the save may have succeeded, to gain panache. */
+  onGainPanache?: () => void;
 }) {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -210,6 +216,15 @@ export function RollResultModal({
           ) : (
             <CheckRollBody result={result} />
           )}
+          {onGainPanache ? (
+            <button
+              type="button"
+              className="btn roll-result__reroll speed-panache"
+              onClick={onGainPanache}
+            >
+              Saved — gain panache
+            </button>
+          ) : null}
           <button type="button" className="btn roll-result__reroll" onClick={onReroll}>
             Roll again
           </button>

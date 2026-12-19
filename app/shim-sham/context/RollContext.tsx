@@ -5,7 +5,9 @@ import type { StrikeDamageProfile } from "@/lib/types";
 import { rollCheck, type RollResult } from "@/lib/shim-sham/sheet/roll";
 import type { StrikeDamageMode } from "@/lib/shim-sham/rules/strike-open-options";
 import { rollStrikeAttack } from "@/lib/shim-sham/rules/strike-roll";
+import { CHARMED_LIFE_BONUS } from "@/lib/shim-sham/rules/charmed-life";
 import { RollResultModal } from "../components/panels/RollResultModal";
+import { CharmedLifePrompt } from "../components/panels/CharmedLifePrompt";
 
 type StrikeRollRequest = {
   strikeId: string;
@@ -19,19 +21,32 @@ type StrikeRollRequest = {
 };
 
 type RollRequest =
-  | { type: "check"; label: string; bonus: number; endsCover?: boolean }
+  | { type: "check"; label: string; bonus: number; endsCover?: boolean; charmedLife?: boolean }
   | ({ type: "strike" } & StrikeRollRequest);
 
 type RollContextValue = {
   openRoll: (label: string, bonus: number, options?: { endsCover?: boolean }) => void;
+  /** Saving throw: offers Charmed Life first when Shim Sham has it. */
+  openSave: (label: string, bonus: number) => void;
   openStrikeRoll: (request: StrikeRollRequest) => void;
+};
+
+export type CharmedLifeOptions = {
+  /** Shim Sham has the Charmed Life feat at the current level. */
+  available: boolean;
+  /** Panache only matters in an encounter. */
+  inEncounter: boolean;
+  onGainPanache: () => void;
 };
 
 const RollContext = createContext<RollContextValue | null>(null);
 
 function executeRoll(request: RollRequest): RollResult {
   if (request.type === "check") {
-    return rollCheck(request.label, request.bonus, { endsCover: request.endsCover });
+    return rollCheck(request.label, request.bonus, {
+      endsCover: request.endsCover,
+      charmedLife: request.charmedLife,
+    });
   }
   return rollStrikeAttack(
     request.strikeId,
@@ -47,12 +62,15 @@ function executeRoll(request: RollRequest): RollResult {
 export function RollProvider({
   children,
   onRollResult,
+  charmedLife,
 }: {
   children: ReactNode;
   onRollResult?: (result: RollResult) => void;
+  charmedLife?: CharmedLifeOptions;
 }) {
   const requestRef = useRef<RollRequest | null>(null);
   const [result, setResult] = useState<RollResult | null>(null);
+  const [pendingSave, setPendingSave] = useState<{ label: string; bonus: number } | null>(null);
 
   const storeRequest = useCallback(
     (request: RollRequest) => {
@@ -69,6 +87,31 @@ export function RollProvider({
       storeRequest({ type: "check", label, bonus, endsCover: options?.endsCover });
     },
     [storeRequest],
+  );
+
+  const openSave = useCallback(
+    (label: string, bonus: number) => {
+      if (charmedLife?.available) {
+        setPendingSave({ label, bonus });
+        return;
+      }
+      storeRequest({ type: "check", label, bonus });
+    },
+    [charmedLife?.available, storeRequest],
+  );
+
+  const resolvePendingSave = useCallback(
+    (useCharmedLife: boolean) => {
+      if (!pendingSave) return;
+      setPendingSave(null);
+      storeRequest({
+        type: "check",
+        label: pendingSave.label,
+        bonus: pendingSave.bonus + (useCharmedLife ? CHARMED_LIFE_BONUS : 0),
+        charmedLife: useCharmedLife,
+      });
+    },
+    [pendingSave, storeRequest],
   );
 
   const openStrikeRoll = useCallback(
@@ -89,9 +132,31 @@ export function RollProvider({
   }, []);
 
   return (
-    <RollContext.Provider value={{ openRoll, openStrikeRoll }}>
+    <RollContext.Provider value={{ openRoll, openSave, openStrikeRoll }}>
       {children}
-      {result ? <RollResultModal result={result} onClose={closeRoll} onReroll={reroll} /> : null}
+      {pendingSave ? (
+        <CharmedLifePrompt
+          label={pendingSave.label}
+          bonus={pendingSave.bonus}
+          onChoose={resolvePendingSave}
+          onClose={() => setPendingSave(null)}
+        />
+      ) : null}
+      {result ? (
+        <RollResultModal
+          result={result}
+          onClose={closeRoll}
+          onReroll={reroll}
+          onGainPanache={
+            result.kind === "check" && result.charmedLife && charmedLife?.inEncounter
+              ? () => {
+                  charmedLife.onGainPanache();
+                  closeRoll();
+                }
+              : undefined
+          }
+        />
+      ) : null}
     </RollContext.Provider>
   );
 }
