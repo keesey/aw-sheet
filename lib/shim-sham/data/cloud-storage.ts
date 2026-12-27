@@ -44,7 +44,6 @@ const STOWABLE_EQUIPMENT_IDS = new Set([
   "crossbolter-item",
   "reinforced-stock",
   "battle-ribbon-item",
-  "easypatcher",
   "infiltrator-tools",
   "wayfinder",
   "adaptine-gel",
@@ -94,6 +93,10 @@ export function carriedConsumableCount(
   const used = Math.max(0, runtime.consumables[consumable.id] ?? 0);
   const stowed = stowedConsumableCount(cloud, consumable.id);
   return Math.max(0, consumable.quantity - used - stowed);
+}
+
+export function isStowableEquipment(itemId: string): boolean {
+  return STOWABLE_EQUIPMENT_IDS.has(itemId);
 }
 
 export function toggleEquipmentInCloudStorage(

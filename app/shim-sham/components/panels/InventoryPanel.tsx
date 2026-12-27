@@ -20,6 +20,7 @@ import {
   CLOUD_STORAGE_PARTNER,
   isBreachingGunInCloudStorage,
   isEquipmentInCloudStorage,
+  isStowableEquipment,
   normalizeCloudStorage,
   stowedConsumableCount,
   toggleEquipmentInCloudStorage,
@@ -397,7 +398,7 @@ export function InventoryPanel({
               ? carryStateLabel(runtime, data.consumableCatalog, primaryStrikeIdForInventoryItem(item.id)!)
               : null
           }
-          onToggleCloudStorage={() =>
+          onToggleCloudStorage={!isStowableEquipment(item.id) ? undefined : () =>
             void save((runtime) => {
               const cloud = normalizeCloudStorage(runtime, data.consumableCatalog);
               const wasInCloud = isEquipmentInCloudStorage(cloud, item.id);

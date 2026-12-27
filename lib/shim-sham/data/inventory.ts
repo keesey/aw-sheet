@@ -44,15 +44,6 @@ export const SHIM_SHAM_INVENTORY: InventoryItem[] = [
     indented: true,
   },
   {
-    id: "easypatcher",
-    name: "Easypatcher (Commercial)",
-    bulk: "1",
-    url: `${AON}/treasure/255-easypatcher`,
-    traits: ["Tech"],
-    equipmentGroup: "armor",
-    indented: true,
-  },
-  {
     id: "tailblade-item",
     name: "Tailblade (Advanced)",
     bulk: "L",
@@ -125,6 +116,15 @@ export const SHIM_SHAM_INVENTORY: InventoryItem[] = [
     url: `${AON}/equipment/weapons/9-battle-ribbon`,
     traits: ["Analog", "Disarm", "Finesse", "Nonlethal", "Reach", "Trip"],
     equipmentGroup: "weapon",
+  },
+  {
+    id: "hideaway-limb",
+    name: "Hideaway Limb (Tactical)",
+    bulk: "—",
+    url: `${AON}/treasure/135-hideaway-limb`,
+    traits: ["Tech"],
+    notes: "holds 2 Medpatches (Tactical)",
+    equipmentGroup: "other",
   },
   {
     id: "infiltrator-tools",
