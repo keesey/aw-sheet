@@ -762,17 +762,11 @@ export function buildShimShamActions(ctx: ShimShamActionContext): CharacterActio
           bonus: pilotingBonus,
           actionGroup: "piloting",
         },
-        ...buildBattleStationActions({ pilotingBonus, perceptionBonus }),
+        ...buildBattleStationActions({ pilotingBonus }),
   ];
 }
 
-function buildBattleStationActions({
-  pilotingBonus,
-  perceptionBonus,
-}: {
-  pilotingBonus: string;
-  perceptionBonus: string;
-}): CharacterAction[] {
+function buildBattleStationActions({ pilotingBonus }: { pilotingBonus: string }): CharacterAction[] {
   const station = (
     action: Omit<CharacterAction, "actionGroup" | "description" | "url"> & { path: string },
   ): CharacterAction => {
@@ -786,33 +780,11 @@ function buildBattleStationActions({
   };
   return [
     station({
-      id: "detonate-starship-mine-reaction",
-      name: "Detonate Starship Mine",
-      cost: "reaction",
-      traits: ["Manipulate", "Station"],
-      path: "570-detonate-starship-mine",
-    }),
-    station({
-      id: "drone-block",
-      name: "Drone Block",
-      cost: "reaction",
-      traits: ["Manipulate", "Station"],
-      path: "585-drone-block",
-    }),
-    station({
-      id: "intercept-munitions",
-      name: "Intercept Munitions",
-      cost: "reaction",
-      traits: ["Manipulate", "Station"],
-      path: "576-intercept-munitions",
-    }),
-    station({
-      id: "reposition-shield",
-      name: "Reposition Shield",
-      cost: "reaction",
-      traits: ["Manipulate", "Station"],
-      path: "589-reposition-shield",
-      bonus: perceptionBonus,
+      id: "overload-thrusters",
+      name: "Overload Thrusters",
+      cost: "free",
+      traits: ["Station"],
+      path: "429-overload-thrusters",
     }),
     station({
       id: "smoke-and-mirrors",
@@ -820,6 +792,13 @@ function buildBattleStationActions({
       cost: "reaction",
       traits: ["Concentrate", "Manipulate", "Station"],
       path: "602-smoke-and-mirrors",
+    }),
+    station({
+      id: "uncanny-turn",
+      name: "Uncanny Turn",
+      cost: "reaction",
+      traits: ["Manipulate", "Station"],
+      path: "431-uncanny-turn",
     }),
     station({
       id: "boost-battle-station",
@@ -851,53 +830,11 @@ function buildBattleStationActions({
       bonus: pilotingBonus,
     }),
     station({
-      id: "deploy-drone",
-      name: "Deploy Drone",
-      cost: "single",
-      traits: ["Manipulate", "Station"],
-      path: "584-deploy-drone",
-    }),
-    station({
-      id: "deploy-starship-mine",
-      name: "Deploy Starship Mine",
-      cost: "single",
-      traits: ["Manipulate", "Station"],
-      path: "569-deploy-starship-mine",
-    }),
-    station({
-      id: "detonate-starship-mine",
-      name: "Detonate Starship Mine",
-      cost: "single",
-      traits: ["Manipulate", "Station"],
-      path: "570-detonate-starship-mine",
-    }),
-    station({
       id: "evade-single",
       name: "Evade",
       cost: "single",
       traits: ["Concentrate", "Manipulate", "Station"],
       path: "597-evade",
-    }),
-    station({
-      id: "generate-shields",
-      name: "Generate Shields",
-      cost: "single",
-      traits: ["Manipulate", "Station"],
-      path: "588-generate-shields",
-    }),
-    station({
-      id: "hack-comms",
-      name: "Hack Comms",
-      cost: "single",
-      traits: ["Concentrate", "Manipulate", "Station"],
-      path: "603-hack-comms",
-    }),
-    station({
-      id: "harry-sensors",
-      name: "Harry Sensors",
-      cost: "single",
-      traits: ["Manipulate", "Station"],
-      path: "575-harry-sensors",
     }),
     station({
       id: "juke",
@@ -908,33 +845,11 @@ function buildBattleStationActions({
       bonus: pilotingBonus,
     }),
     station({
-      id: "lock-on",
-      name: "Lock On",
-      cost: "single",
-      traits: ["Concentrate", "Manipulate", "Station"],
-      path: "591-lock-on",
-    }),
-    station({
       id: "restore-functionality",
       name: "Restore Functionality",
       cost: "single",
       traits: ["Healing", "Manipulate", "Station"],
       path: "574-restore-functionality",
-    }),
-    station({
-      id: "retrieve-drone",
-      name: "Retrieve Drone",
-      cost: "single",
-      traits: ["Manipulate", "Station"],
-      path: "586-retrieve-drone",
-    }),
-    station({
-      id: "seek-starships",
-      name: "Seek Starships",
-      cost: "single",
-      traits: ["Concentrate", "Manipulate", "Station"],
-      path: "604-seek-starships",
-      bonus: perceptionBonus,
     }),
     station({
       id: "stick-to-cover",
@@ -944,18 +859,18 @@ function buildBattleStationActions({
       path: "600-stick-to-cover",
     }),
     station({
-      id: "target-battle-station",
-      name: "Target Battle Station",
-      cost: "single",
-      traits: ["Concentrate", "Incapacitation", "Manipulate", "Station"],
-      path: "592-target-battle-station",
-    }),
-    station({
       id: "evade-double",
       name: "Evade",
       cost: "double",
       traits: ["Concentrate", "Manipulate", "Station"],
       path: "597-evade",
+    }),
+    station({
+      id: "thasteron-burst",
+      name: "Thasteron Burst",
+      cost: "double",
+      traits: ["Station"],
+      path: "434-thasteron-burst",
     }),
   ];
 }
