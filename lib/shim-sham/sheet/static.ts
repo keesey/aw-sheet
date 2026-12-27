@@ -249,6 +249,10 @@ export function buildCharacterSheet(runtime: RuntimeState): CharacterSheet {
       ],
       homeWorld: { name: "Pulonis", url: `${AON}/planets/26-pulonis` },
       portOfCall: { name: "Absalom Station", url: `${AON}/planets/16-absalom-station` },
+      starship: {
+        name: "Sunset Whore",
+        url: `${AON}/tactical-starship-combat/builder?level=9&frame=3&bs=5+u423+u421+u425+u0+u0&bs=2+u407+u409+u0+u0&bs=4+u419+u416+u0+u0&bs=6+u428+u427+u0+u0&bs=3+w9+w11+u413+u411+u0+u0&bs=3+w10+w13+u413+u411+u0+u0`,
+      },
       senses: [{ name: "Darkvision", url: `${AON}/rules/459-darkvision-and-greater-darkvision` }],
       anathema: ["Look clumsy (never do).", "Reveal secretive Pahtra name."],
       armor: {

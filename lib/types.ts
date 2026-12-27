@@ -210,6 +210,7 @@ export type CharacterSheet = {
     languages: AonLink[];
     homeWorld: AonLink;
     portOfCall: AonLink;
+    starship: AonLink;
     senses: AonLink[];
     anathema: string[];
     armor: AonLink;

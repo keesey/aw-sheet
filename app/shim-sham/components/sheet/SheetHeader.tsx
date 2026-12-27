@@ -59,6 +59,10 @@ export function SheetHeader({
             <AonLink href={data.homeWorld.url}>{data.homeWorld.name}</AonLink>
             {" → "}
             <AonLink href={data.portOfCall.url}>{data.portOfCall.name}</AonLink>
+            {" · "}
+            <AonLink href={data.starship.url}>
+              <i>{data.starship.name}</i>
+            </AonLink>
             {data.anathema.length > 0 ? (
               <>
                 {" · "}
