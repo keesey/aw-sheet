@@ -116,7 +116,7 @@ export type InventoryItem = {
   url?: string;
   traits?: string[];
   notes?: string;
-  equipmentGroup?: "armor" | "weapon" | "other" | "valuable";
+  equipmentGroup?: "armor" | "weapon" | "augmentation" | "worn" | "adventuring-gear" | "valuable";
   indented?: boolean;
 };
 

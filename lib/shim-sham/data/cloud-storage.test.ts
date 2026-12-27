@@ -8,12 +8,32 @@ import {
 import { buildWeaponStrikes } from "@/lib/shim-sham/rules/strikes";
 import { requireLevelSnapshot } from "@/lib/shim-sham/data/progression";
 import {
+  hideawayLimbContents,
   inventoryCloudStorageBulk,
   inventoryTotalBulk,
   SHIM_SHAM_CONSUMABLES,
   SHIM_SHAM_INVENTORY,
 } from "@/lib/shim-sham/data/inventory";
 import { createDefaultRuntime } from "@/lib/shim-sham/sheet/static";
+
+describe("hideaway limb", () => {
+  it("holds up to 1 Bulk of carried serums, then tactical, then commercial medpatches", () => {
+    const runtime = createDefaultRuntime(8);
+    expect(
+      hideawayLimbContents(SHIM_SHAM_CONSUMABLES, {
+        ...runtime,
+        cloudStorage: { equipmentIds: [], consumables: {} },
+      }),
+    ).toEqual({ "celebrity-serum": 4, "medpatch-tactical": 6 });
+    expect(
+      hideawayLimbContents(SHIM_SHAM_CONSUMABLES, {
+        ...runtime,
+        consumables: { ...runtime.consumables, "medpatch-tactical": 7 },
+        cloudStorage: DEFAULT_CLOUD_STORAGE,
+      }),
+    ).toEqual({ "celebrity-serum": 2, "medpatch-tactical": 1, "medpatch-commercial": 2 });
+  });
+});
 
 describe("cloud storage bulk", () => {
   it("default stow list drops encumbrance bulk for level 8 loadout", () => {

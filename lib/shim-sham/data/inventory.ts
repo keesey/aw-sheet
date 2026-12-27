@@ -1,6 +1,7 @@
 import type { Consumable, InventoryItem, RuntimeState } from "@/lib/types";
-import { normalizeAdHocItems, totalBulk } from "@/lib/shim-sham/data/bulk";
+import { bulkToUnits, normalizeAdHocItems, totalBulk } from "@/lib/shim-sham/data/bulk";
 import {
+  carriedConsumableCount,
   isEquipmentInCloudStorage,
   normalizeCloudStorage,
   stowedConsumableCount,
@@ -123,15 +124,22 @@ export const SHIM_SHAM_INVENTORY: InventoryItem[] = [
     bulk: "—",
     url: `${AON}/treasure/135-hideaway-limb`,
     traits: ["Tech"],
-    notes: "holds 2 Medpatches (Tactical)",
-    equipmentGroup: "other",
+    equipmentGroup: "augmentation",
+  },
+  {
+    id: "cardiac-accelerator-item",
+    name: "Cardiac Accelerator",
+    bulk: "—",
+    url: `${AON}/treasure/130-cardiac-accelerator`,
+    traits: ["Tech"],
+    equipmentGroup: "augmentation",
   },
   {
     id: "infiltrator-tools",
     name: "Infiltrator's Toolkit",
     bulk: "L",
     url: `${AON}/treasure/20`,
-    equipmentGroup: "other",
+    equipmentGroup: "adventuring-gear",
   },
   {
     id: "wayfinder",
@@ -139,7 +147,7 @@ export const SHIM_SHAM_INVENTORY: InventoryItem[] = [
     bulk: "—",
     url: `${AONP}/Equipment.aspx?ID=3117`,
     traits: ["Invested", "Magical"],
-    equipmentGroup: "other",
+    equipmentGroup: "worn",
   },
   {
     id: "adaptine-gel",
@@ -187,12 +195,21 @@ export const SHIM_SHAM_CONSUMABLES: Consumable[] = [
   },
 ];
 
-const EQUIPMENT_GROUP_ORDER = ["armor", "weapon", "other", "valuable"] as const;
+const EQUIPMENT_GROUP_ORDER = [
+  "armor",
+  "weapon",
+  "augmentation",
+  "worn",
+  "adventuring-gear",
+  "valuable",
+] as const;
 
 const EQUIPMENT_GROUP_LABELS: Record<(typeof EQUIPMENT_GROUP_ORDER)[number], string> = {
   armor: "Armor",
   weapon: "Weapons",
-  other: "Other Equipment",
+  augmentation: "Augmentations",
+  worn: "Worn Items",
+  "adventuring-gear": "Adventuring Gear",
   valuable: "Valuables",
 };
 
@@ -227,6 +244,39 @@ type InventoryRuntime = Pick<
   RuntimeState,
   "consumables" | "batteries" | "chemTankCharges" | "adHocItems" | "cloudStorage"
 >;
+
+export const HIDEAWAY_LIMB_ID = "hideaway-limb";
+
+/** House rule: the Hideaway Limb holds up to 1 Bulk (10 light items), which still counts as carried. */
+const HIDEAWAY_LIMB_CAPACITY_UNITS = 1;
+
+/** Consumables that go in the Hideaway Limb, in fill order. */
+const HIDEAWAY_LIMB_CONSUMABLE_IDS = ["celebrity-serum", "medpatch-tactical", "medpatch-commercial"];
+
+/**
+ * Carried consumables held in the Hideaway Limb (consumable id → count). Fills in
+ * `HIDEAWAY_LIMB_CONSUMABLE_IDS` order with as many carried items as fit.
+ */
+export function hideawayLimbContents(
+  consumableCatalog: Consumable[],
+  runtime: Pick<RuntimeState, "consumables" | "cloudStorage">,
+): Record<string, number> {
+  const cloud = normalizeCloudStorage(runtime, consumableCatalog);
+  // Work in tenths of Bulk so light items add up exactly.
+  let room = Math.round(HIDEAWAY_LIMB_CAPACITY_UNITS * 10);
+  const contents: Record<string, number> = {};
+  for (const id of HIDEAWAY_LIMB_CONSUMABLE_IDS) {
+    const consumable = consumableCatalog.find((c) => c.id === id);
+    if (!consumable) continue;
+    const size = Math.round(bulkToUnits(consumable.bulk) * 10);
+    const carried = carriedConsumableCount(consumable, runtime, cloud);
+    const count = size > 0 ? Math.min(carried, Math.floor(room / size)) : carried;
+    if (count <= 0) continue;
+    contents[id] = count;
+    room -= count * size;
+  }
+  return contents;
+}
 
 /** One bulk entry per carried item (equipment piece, remaining consumable, battery, chem tank, ad hoc). */
 function inventoryBulkItems(

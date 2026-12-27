@@ -8,6 +8,8 @@ import {
 import { compareByName } from "@/lib/shim-sham/sort";
 import {
   getEquipmentGroups,
+  HIDEAWAY_LIMB_ID,
+  hideawayLimbContents,
   inventoryCloudStorageBulk,
   SHIM_SHAM_AMMUNITION,
 } from "@/lib/shim-sham/data/inventory";
@@ -80,6 +82,14 @@ export function InventoryPanel({
   const breachingGunInCloud = isBreachingGunInCloudStorage(runtime, data.consumableCatalog);
   const cloudBulk = inventoryCloudStorageBulk(data.inventory, data.consumableCatalog, runtime);
   const cloudBulkMax = cloudStorageCapacity(CLOUD_STORAGE_BOND_LEVEL);
+  const hideaway = hideawayLimbContents(data.consumableCatalog, runtime);
+  const hideawayNotes = (() => {
+    const parts = [...data.consumableCatalog]
+      .sort(compareByName)
+      .filter((c) => (hideaway[c.id] ?? 0) > 0)
+      .map((c) => `${hideaway[c.id]} ${c.name}`);
+    return parts.length > 0 ? `holds ${parts.join(", ")}` : "empty (holds up to 1 Bulk)";
+  })();
 
   const consumablesContent = [...data.consumableCatalog]
     .sort(compareByName)
@@ -87,13 +97,18 @@ export function InventoryPanel({
       const used = runtime.consumables[c.id] ?? 0;
       const stowed = stowedConsumableCount(cloudStorage, c.id);
       const carried = carriedConsumableCount(c, runtime, cloudStorage);
+      const inHideaway = hideaway[c.id] ?? 0;
+      const location = [
+        inHideaway > 0 ? `${inHideaway} in Hideaway` : null,
+        stowed > 0 ? `${stowed} in Cloud` : null,
+      ].filter(Boolean);
       return (
         <div key={c.id} className="inventory-item inventory-item--controls">
           <div className="inventory-item__details">
             <AonLink href={c.url}>{c.name}</AonLink>
-            {stowed > 0 ? (
+            {location.length > 0 ? (
               <div className="strike-traits">
-                {carried} on you · {stowed} in Cloud
+                {[`${carried - inHideaway} on you`, ...location].join(" · ")}
               </div>
             ) : null}
           </div>
@@ -391,7 +406,7 @@ export function InventoryPanel({
       content: group.items.map((item) => (
         <InventoryEquipmentItem
           key={item.id}
-          item={item}
+          item={item.id === HIDEAWAY_LIMB_ID ? { ...item, notes: hideawayNotes } : item}
           inCloudStorage={isEquipmentInCloudStorage(cloudStorage, item.id)}
           carryLabel={
             primaryStrikeIdForInventoryItem(item.id)
