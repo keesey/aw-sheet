@@ -143,7 +143,7 @@ export const SHIM_SHAM_INVENTORY: InventoryItem[] = [
   },
   {
     id: "cable-line",
-    name: "Cable Line (50 ft.)",
+    name: "Cable Line",
     bulk: "—",
     url: `${AON}/treasure/3-cable-line`,
     equipmentGroup: "adventuring-gear",
