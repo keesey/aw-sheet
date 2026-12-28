@@ -46,6 +46,8 @@ const STOWABLE_EQUIPMENT_IDS = new Set([
   "battle-ribbon-item",
   "infiltrator-tools",
   "wayfinder",
+  "living-ink-tattoo",
+  "cable-line",
   "adaptine-gel",
   "thermal-dynafan",
 ]);

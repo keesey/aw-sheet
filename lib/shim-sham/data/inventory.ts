@@ -142,11 +142,26 @@ export const SHIM_SHAM_INVENTORY: InventoryItem[] = [
     equipmentGroup: "adventuring-gear",
   },
   {
+    id: "cable-line",
+    name: "Cable Line (50 ft.)",
+    bulk: "—",
+    url: `${AON}/treasure/3-cable-line`,
+    equipmentGroup: "adventuring-gear",
+  },
+  {
     id: "wayfinder",
     name: "Wayfinder",
     bulk: "—",
     url: `${AONP}/Equipment.aspx?ID=3117`,
     traits: ["Invested", "Magical"],
+    equipmentGroup: "worn",
+  },
+  {
+    id: "living-ink-tattoo",
+    name: "Living Ink Tattoo",
+    bulk: "—",
+    url: `${AON}/treasure/335-living-ink-tattoo`,
+    traits: ["Magical", "Magitech"],
     equipmentGroup: "worn",
   },
   {
@@ -165,6 +180,13 @@ export const SHIM_SHAM_INVENTORY: InventoryItem[] = [
 ];
 
 export const SHIM_SHAM_CONSUMABLES: Consumable[] = [
+  {
+    id: "medpatch-advanced",
+    name: "Medpatch (Advanced)",
+    url: `${AON}/treasure/35-medpatch`,
+    quantity: 1,
+    bulk: "L",
+  },
   {
     id: "medpatch-tactical",
     name: "Medpatch (Tactical)",
@@ -191,6 +213,13 @@ export const SHIM_SHAM_CONSUMABLES: Consumable[] = [
     name: "Incendiary Grenade (Commercial)",
     url: `${AON}/treasure/104-incendiary-grenade`,
     quantity: 1,
+    bulk: "L",
+  },
+  {
+    id: "hypopen-commercial",
+    name: "Hypopen (Commercial)",
+    url: `${AON}/treasure/36-hypopen`,
+    quantity: 4,
     bulk: "L",
   },
 ];

@@ -108,6 +108,8 @@ export function createDefaultRuntime(level = 1): RuntimeState {
       "medpatch-commercial": 0,
       "celebrity-serum": 0,
       "incendiary-grenade": 0,
+      "medpatch-advanced": 0,
+      "hypopen-commercial": 0,
     },
     batteries: [
       { id: "battery-1", charges: 10, max: 10 },
