@@ -20,7 +20,6 @@ import {
   cloudStorageCapacity,
   CLOUD_STORAGE_FEAT_URL,
   CLOUD_STORAGE_PARTNER,
-  isBreachingGunInCloudStorage,
   isEquipmentInCloudStorage,
   isStowableEquipment,
   normalizeCloudStorage,
@@ -32,8 +31,11 @@ import {
   drawStrikesForInventoryItemPatch,
   primaryStrikeIdForInventoryItem,
 } from "@/lib/shim-sham/data/weapon-carry";
-import { adjustProjectileMagazine } from "@/lib/shim-sham/rules/projectile-ammo";
-import { AON, aonAmmunition } from "@/lib/shim-sham/aon";
+import {
+  adjustProjectileMagazine,
+  type ProjectileMagazineKey,
+} from "@/lib/shim-sham/rules/projectile-ammo";
+import { aonAmmunition } from "@/lib/shim-sham/aon";
 import type { SaveFn } from "../../types";
 import { AonLink } from "../AonLink";
 import { BottomPanel } from "../BottomPanel";
@@ -41,6 +43,18 @@ import { InventoryActionButton } from "../inventory/InventoryActionButton";
 import { InventoryEquipmentItem } from "../inventory/InventoryEquipmentItem";
 import { AdHocItemForm } from "../inventory/AdHocItemForm";
 import { AdHocItemsList } from "../inventory/AdHocItemsList";
+
+/** Weapons with a built-in magazine: inventory item id → runtime field and capacity. */
+const MAGAZINE_BY_ITEM_ID: Record<string, { key: ProjectileMagazineKey; max: number }> = {
+  "breaching-gun-item": {
+    key: "breachingGunMagazine",
+    max: SHIM_SHAM_AMMUNITION.breachingGun.magazineMax,
+  },
+  "crossbolter-item": {
+    key: "crossbolterMagazine",
+    max: SHIM_SHAM_AMMUNITION.crossbolter.magazineMax,
+  },
+};
 
 function InventorySection({
   title,
@@ -79,7 +93,6 @@ export function InventoryPanel({
   onClose: () => void;
 }) {
   const cloudStorage = normalizeCloudStorage(runtime, data.consumableCatalog);
-  const breachingGunInCloud = isBreachingGunInCloudStorage(runtime, data.consumableCatalog);
   const cloudBulk = inventoryCloudStorageBulk(data.inventory, data.consumableCatalog, runtime);
   const cloudBulkMax = cloudStorageCapacity(CLOUD_STORAGE_BOND_LEVEL);
   const hideaway = hideawayLimbContents(data.consumableCatalog, runtime);
@@ -305,88 +318,38 @@ export function InventoryPanel({
           </button>
         </div>
       </div>
-      {!breachingGunInCloud ? (
-        <div className="inventory-item inventory-item--controls">
-          <div className="inventory-item__details">
-            <AonLink href={`${AON}/equipment/weapons/52-breaching-gun`}>
-              Breaching Gun magazine
-            </AonLink>
-          </div>
-          <span className="inventory-item__bulk">
-            {formatBulkLabel(SHIM_SHAM_AMMUNITION.breachingGun.bulk)}
-          </span>
-          <div className="inventory-item__controls">
-            <button
-              type="button"
-              className="btn btn-icon"
-              onClick={() =>
-                void save((runtime) => {
-                  const patch = adjustProjectileMagazine(runtime, "breachingGunMagazine", -1);
-                  return patch ?? {};
-                })
-              }
-            >
-              −
-            </button>
-            <span className="inventory-item__qty">
-              {runtime.breachingGunMagazine}/{SHIM_SHAM_AMMUNITION.breachingGun.magazineMax}
-            </span>
-            <button
-              type="button"
-              className="btn btn-icon"
-              onClick={() =>
-                void save((runtime) => {
-                  const patch = adjustProjectileMagazine(runtime, "breachingGunMagazine", 1);
-                  return patch ?? {};
-                })
-              }
-            >
-              +
-            </button>
-          </div>
-        </div>
-      ) : null}
-      <div className="inventory-item inventory-item--controls">
-        <div className="inventory-item__details">
-          <AonLink href={`${AON}/equipment/weapons/39-crossbolter`}>
-            Crossbolter magazine
-          </AonLink>
-        </div>
-        <span className="inventory-item__bulk">
-          {formatBulkLabel(SHIM_SHAM_AMMUNITION.crossbolter.bulk)}
-        </span>
-        <div className="inventory-item__controls">
-          <button
-            type="button"
-            className="btn btn-icon"
-            onClick={() =>
-              void save((runtime) => {
-                const patch = adjustProjectileMagazine(runtime, "crossbolterMagazine", -1);
-                return patch ?? {};
-              })
-            }
-          >
-            −
-          </button>
-          <span className="inventory-item__qty">
-            {runtime.crossbolterMagazine}/{SHIM_SHAM_AMMUNITION.crossbolter.magazineMax}
-          </span>
-          <button
-            type="button"
-            className="btn btn-icon"
-            onClick={() =>
-              void save((runtime) => {
-                const patch = adjustProjectileMagazine(runtime, "crossbolterMagazine", 1);
-                return patch ?? {};
-              })
-            }
-          >
-            +
-          </button>
-        </div>
-      </div>
     </>
   );
+
+  const magazineControls = (itemId: string) => {
+    const magazine = MAGAZINE_BY_ITEM_ID[itemId];
+    if (!magazine || isEquipmentInCloudStorage(cloudStorage, itemId)) return null;
+    const adjust = (delta: number) =>
+      void save((runtime) => adjustProjectileMagazine(runtime, magazine.key, delta) ?? {});
+    return (
+      <>
+        <button
+          type="button"
+          className="btn btn-icon"
+          title="Remove a loaded round"
+          onClick={() => adjust(-1)}
+        >
+          −
+        </button>
+        <span className="inventory-item__qty" title="Rounds loaded">
+          {runtime[magazine.key]}/{magazine.max}
+        </span>
+        <button
+          type="button"
+          className="btn btn-icon"
+          title="Load a round"
+          onClick={() => adjust(1)}
+        >
+          +
+        </button>
+      </>
+    );
+  };
 
   const overburdened = isOverburdenedByBulk(inventoryBulk, strModifier);
 
@@ -413,6 +376,7 @@ export function InventoryPanel({
               ? carryStateLabel(runtime, data.consumableCatalog, primaryStrikeIdForInventoryItem(item.id)!)
               : null
           }
+          controls={magazineControls(item.id)}
           onToggleCloudStorage={!isStowableEquipment(item.id) ? undefined : () =>
             void save((runtime) => {
               const cloud = normalizeCloudStorage(runtime, data.consumableCatalog);

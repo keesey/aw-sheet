@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { InventoryItem } from "@/lib/types";
 import { formatBulkLabel } from "@/lib/shim-sham/data/bulk";
 import { AonLink } from "../AonLink";
@@ -8,11 +9,14 @@ export function InventoryEquipmentItem({
   inCloudStorage,
   carryLabel,
   onToggleCloudStorage,
+  controls,
 }: {
   item: InventoryItem;
   inCloudStorage?: boolean;
   carryLabel?: string | null;
   onToggleCloudStorage?: () => void;
+  /** Extra controls shown before the stow button (e.g. a loaded-magazine counter). */
+  controls?: ReactNode;
 }) {
   return (
     <div className={`inventory-item ${item.indented ? "inventory-item--indented" : ""}`}>
@@ -33,18 +37,21 @@ export function InventoryEquipmentItem({
       <span className="inventory-item__bulk">
         {inCloudStorage ? "—" : formatBulkLabel(item.bulk)}
       </span>
-      {onToggleCloudStorage ? (
+      {controls || onToggleCloudStorage ? (
         <div className="inventory-item__controls">
-          <InventoryActionButton
-            kind={inCloudStorage ? "double" : "single"}
-            label={inCloudStorage ? "Get" : "Stow"}
-            title={
-              inCloudStorage
-                ? "Retrieve from Cloud Storage (2 Interact actions in play)"
-                : "Stow in Cloud Storage (Interact)"
-            }
-            onClick={onToggleCloudStorage}
-          />
+          {controls}
+          {onToggleCloudStorage ? (
+            <InventoryActionButton
+              kind={inCloudStorage ? "double" : "single"}
+              label={inCloudStorage ? "Get" : "Stow"}
+              title={
+                inCloudStorage
+                  ? "Retrieve from Cloud Storage (2 Interact actions in play)"
+                  : "Stow in Cloud Storage (Interact)"
+              }
+              onClick={onToggleCloudStorage}
+            />
+          ) : null}
         </div>
       ) : null}
     </div>
