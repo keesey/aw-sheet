@@ -112,7 +112,7 @@ export const SHIM_SHAM_INVENTORY: InventoryItem[] = [
   },
   {
     id: "battle-ribbon-item",
-    name: "Battle Ribbon (Commercial)",
+    name: "Battle Ribbon (Advanced)",
     bulk: "L",
     url: `${AON}/equipment/weapons/9-battle-ribbon`,
     traits: ["Analog", "Disarm", "Finesse", "Nonlethal", "Reach", "Trip"],
