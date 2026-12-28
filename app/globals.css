@@ -1433,6 +1433,12 @@ button {
   color: var(--text);
 }
 
+.inventory-action-btn__plus {
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
 .inventory-action-btn__label {
   font-size: 0.65rem;
   font-weight: 600;

@@ -15,6 +15,7 @@ export const DIRECT_PATCH_FIELDS = new Set<keyof RuntimeState>([
   "credits",
   "conditions",
   "consumables",
+  "consumablesAcquired",
   "batteries",
   "chemTankCharges",
   "projectileRounds",

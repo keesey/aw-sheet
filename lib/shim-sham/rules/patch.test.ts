@@ -42,6 +42,13 @@ describe("parseSheetPatch", () => {
     ).toBeNull();
   });
 
+  it("accepts acquired consumable counts", () => {
+    expect(parseSheetPatch({ consumablesAcquired: { hypopen: 2 } })).toEqual({
+      consumablesAcquired: { hypopen: 2 },
+    });
+    expect(parseSheetPatch({ consumablesAcquired: { hypopen: "2" } })).toEqual({});
+  });
+
   it("accepts gear containers and rejects unknown ones", () => {
     expect(parseSheetPatch({ gearContainer: { "cable-line": "held" } })).toEqual({
       gearContainer: { "cable-line": "held" },

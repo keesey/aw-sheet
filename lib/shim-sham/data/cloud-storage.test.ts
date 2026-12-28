@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  consumableTotal,
   DEFAULT_CLOUD_STORAGE,
   filterWeaponStrikesByCloudStorage,
   isWeaponStrikeInCloudStorage,
@@ -93,5 +94,31 @@ describe("cloud storage bulk", () => {
       SHIM_SHAM_CONSUMABLES,
     );
     expect(cloud.consumables["medpatch-commercial"]).toBe(0);
+  });
+});
+
+describe("consumable totals", () => {
+  const medpatch = SHIM_SHAM_CONSUMABLES.find((c) => c.id === "medpatch-tactical")!;
+
+  it("adds acquired items to the starting quantity and subtracts used ones", () => {
+    expect(consumableTotal(medpatch, { consumables: { "medpatch-tactical": 3 } })).toBe(7);
+    expect(
+      consumableTotal(medpatch, {
+        consumables: { "medpatch-tactical": 3 },
+        consumablesAcquired: { "medpatch-tactical": 2 },
+      }),
+    ).toBe(9);
+  });
+
+  it("lets acquired items be stowed in Cloud Storage", () => {
+    const cloud = normalizeCloudStorage(
+      {
+        consumables: { "medpatch-tactical": 10 },
+        consumablesAcquired: { "medpatch-tactical": 1 },
+        cloudStorage: { equipmentIds: [], consumables: { "medpatch-tactical": 5 } },
+      },
+      SHIM_SHAM_CONSUMABLES,
+    );
+    expect(cloud.consumables["medpatch-tactical"]).toBe(1);
   });
 });

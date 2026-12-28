@@ -202,7 +202,10 @@ export type RuntimeState = {
   meyelRerollUsed: boolean;
   preparedToAid: boolean;
   delayed: boolean;
+  /** Consumables used, by id (counted against the starting quantity). */
   consumables: Record<string, number>;
+  /** Consumables acquired beyond the starting quantity, by id. */
+  consumablesAcquired?: Record<string, number>;
   batteries: { id: string; charges: number; max: number }[];
   chemTankCharges: number;
   /** Spare projectile rounds (not loaded in a weapon magazine). */

@@ -8,7 +8,8 @@ export function InventoryActionButton({
   disabled,
   onClick,
 }: {
-  kind: ActionCostIconKind;
+  /** Action cost icon; omit for bookkeeping that isn't an action (shows a plus). */
+  kind?: ActionCostIconKind;
   label: string;
   title?: string;
   disabled?: boolean;
@@ -23,7 +24,13 @@ export function InventoryActionButton({
       aria-label={title ?? label}
       onClick={onClick}
     >
-      <ActionCostIcon kind={kind} className="inventory-action-btn__icon" />
+      {kind ? (
+        <ActionCostIcon kind={kind} className="inventory-action-btn__icon" />
+      ) : (
+        <span className="inventory-action-btn__icon inventory-action-btn__plus" aria-hidden>
+          +
+        </span>
+      )}
       <span className="inventory-action-btn__label">{label}</span>
     </button>
   );

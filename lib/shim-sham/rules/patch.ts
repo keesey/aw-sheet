@@ -278,6 +278,8 @@ export function parseSheetPatch(body: unknown): SheetPatch | null {
 
   const consumables = parseConsumables(body.consumables);
   if (consumables !== undefined) patch.consumables = consumables;
+  const consumablesAcquired = parseConsumables(body.consumablesAcquired);
+  if (consumablesAcquired !== undefined) patch.consumablesAcquired = consumablesAcquired;
 
   const batteries = parseBatteries(body.batteries);
   if (batteries !== undefined) patch.batteries = batteries;

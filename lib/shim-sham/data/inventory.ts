@@ -281,12 +281,19 @@ function sortWithUpgradesUnderParent(items: InventoryItem[]): InventoryItem[] {
 
 type InventoryRuntime = Pick<
   RuntimeState,
-  "consumables" | "batteries" | "chemTankCharges" | "adHocItems" | "cloudStorage" | "weaponCarry"
+  | "consumables"
+  | "consumablesAcquired"
+  | "batteries"
+  | "chemTankCharges"
+  | "adHocItems"
+  | "cloudStorage"
+  | "weaponCarry"
+  | "gearContainer"
 >;
 
 export const HIDEAWAY_LIMB_ID = "hideaway-limb";
 
-type HideawayRuntime = Pick<RuntimeState, "consumables" | "cloudStorage"> &
+type HideawayRuntime = Pick<RuntimeState, "consumables" | "consumablesAcquired" | "cloudStorage"> &
   Partial<Pick<RuntimeState, "adHocItems" | "weaponCarry" | "gearContainer">>;
 
 /** House rule: the Hideaway Limb holds up to 1 Bulk (10 light items), which still counts as carried. */
@@ -400,9 +407,7 @@ function inventoryBulkItems(
   );
 
   for (const consumable of consumableCatalog) {
-    const used = runtime.consumables[consumable.id] ?? 0;
-    const stowed = stowedConsumableCount(cloud, consumable.id);
-    const remaining = Math.max(0, consumable.quantity - used - stowed);
+    const remaining = carriedConsumableCount(consumable, runtime, cloud);
     for (let i = 0; i < remaining; i++) {
       items.push({ bulk: consumable.bulk });
     }
