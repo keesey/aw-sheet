@@ -63,7 +63,7 @@ const SHIM_SHAM_STRIKES: readonly StrikeDefinition[] = [
   },
   {
     id: "battle-ribbon",
-    name: "Battle Ribbon",
+    name: "Battle Ribbon (Commercial)",
     category: "martial",
     weaponGroup: "flail",
     finesse: true,

@@ -28,7 +28,7 @@ export const SHIM_SHAM_INVENTORY: InventoryItem[] = [
   },
   {
     id: "jetpack",
-    name: "Jetpack",
+    name: "Jetpack (Commercial)",
     bulk: "L",
     url: `${AON}/treasure/59-jetpack`,
     traits: ["Tech"],
@@ -112,7 +112,7 @@ export const SHIM_SHAM_INVENTORY: InventoryItem[] = [
   },
   {
     id: "battle-ribbon-item",
-    name: "Battle Ribbon",
+    name: "Battle Ribbon (Commercial)",
     bulk: "L",
     url: `${AON}/equipment/weapons/9-battle-ribbon`,
     traits: ["Analog", "Disarm", "Finesse", "Nonlethal", "Reach", "Trip"],
@@ -136,14 +136,14 @@ export const SHIM_SHAM_INVENTORY: InventoryItem[] = [
   },
   {
     id: "infiltrator-tools",
-    name: "Infiltrator's Toolkit",
+    name: "Infiltrator's Toolkit (Commercial)",
     bulk: "L",
     url: `${AON}/treasure/20`,
     equipmentGroup: "adventuring-gear",
   },
   {
     id: "cable-line",
-    name: "Cable Line",
+    name: "Cable Line (Commercial)",
     bulk: "—",
     url: `${AON}/treasure/3-cable-line`,
     equipmentGroup: "adventuring-gear",

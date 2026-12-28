@@ -203,7 +203,7 @@ export function InventoryPanel({
       {runtime.batteries.map((b, i) => (
         <div key={b.id} className="inventory-item inventory-item--controls">
           <div className="inventory-item__details">
-            <AonLink href={aonAmmunition("2-batteries")}>Battery</AonLink>
+            <AonLink href={aonAmmunition("2-batteries")}>Battery (Commercial)</AonLink>
           </div>
           <span className="inventory-item__bulk">
             {formatBulkLabel(SHIM_SHAM_AMMUNITION.battery.bulk)}
@@ -251,7 +251,7 @@ export function InventoryPanel({
       <div className="inventory-item inventory-item--controls">
         <div className="inventory-item__details">
           <AonLink href={aonAmmunition("3-chem-tanks")}>
-            Chem Tank (pistol)
+            Chem Tank (Commercial)
           </AonLink>
         </div>
         <span className="inventory-item__bulk">
@@ -286,7 +286,7 @@ export function InventoryPanel({
       <div className="inventory-item inventory-item--controls">
         <div className="inventory-item__details">
           <AonLink href={aonAmmunition("1-projectile-ammo")}>
-            Projectile Ammo (spare)
+            Projectile Ammo
           </AonLink>
         </div>
         <span className="inventory-item__bulk">
