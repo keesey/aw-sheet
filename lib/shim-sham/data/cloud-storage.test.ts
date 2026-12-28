@@ -17,7 +17,7 @@ import {
 import { createDefaultRuntime } from "@/lib/shim-sham/sheet/static";
 
 describe("hideaway limb", () => {
-  it("holds up to 1 Bulk of carried serums, advanced medpatches, 1 hypopen, 4 tactical medpatches, then commercial medpatches", () => {
+  it("holds up to 1 Bulk of carried items: 2 serums, advanced medpatches, 1 hypopen, 4 tactical medpatches, then commercial medpatches", () => {
     const runtime = createDefaultRuntime(8);
     expect(
       hideawayLimbContents(SHIM_SHAM_CONSUMABLES, {
@@ -25,10 +25,11 @@ describe("hideaway limb", () => {
         cloudStorage: { equipmentIds: [], consumables: {} },
       }),
     ).toEqual({
-      "celebrity-serum": 4,
+      "celebrity-serum": 2,
       "medpatch-advanced": 1,
       "hypopen-commercial": 1,
       "medpatch-tactical": 4,
+      "medpatch-commercial": 2,
     });
     expect(
       hideawayLimbContents(SHIM_SHAM_CONSUMABLES, {

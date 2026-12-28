@@ -284,7 +284,7 @@ const HIDEAWAY_LIMB_CAPACITY_UNITS = 1;
  * that consumable go in (the rest are carried elsewhere).
  */
 const HIDEAWAY_LIMB_CONSUMABLES: { id: string; max?: number }[] = [
-  { id: "celebrity-serum" },
+  { id: "celebrity-serum", max: 2 },
   { id: "medpatch-advanced" },
   { id: "hypopen-commercial", max: 1 },
   { id: "medpatch-tactical", max: 4 },
