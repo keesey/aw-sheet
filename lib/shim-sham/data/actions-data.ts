@@ -119,6 +119,18 @@ export function buildShimShamActions(ctx: ShimShamActionContext): CharacterActio
           minLevel: KIP_UP_MIN_LEVEL,
         },
         {
+          id: "magnetic-shielding",
+          name: "Activate — Magnetic Shielding",
+          cost: "reaction",
+          description: actionDescription("magnetic-shielding"),
+          url: `${AON}/actions/485-magnetic-shielding`,
+          spell: {
+            name: "shield",
+            url: `${AON}/spells/263-shield`,
+            rank: Math.ceil(level / 2),
+          },
+        },
+        {
           id: "aid",
           name: "Aid",
           cost: "reaction",

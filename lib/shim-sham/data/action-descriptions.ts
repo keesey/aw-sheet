@@ -20,6 +20,8 @@ const ACTION_DESCRIPTIONS: Record<string, string> = {
     "When you fall, attempt an Acrobatics check or Reflex save (DC typically 15) to take no damage.",
   "force-field":
     "Three times per day, activate your tactical force field (14 temp HP, regen 3/turn, deadly-blow flat check DC 20) for 1 minute or until it is reduced to 0 Hit Points.",
+  "magnetic-shielding":
+    "Once per 10 minutes, when you would take physical damage from an attack, your living ink tattoo creates a shield cantrip (rank half your level, rounded up) until the start of your next turn, and you Shield Block the triggering attack with it; the shield doesn't end after the block.",
   "wayfinder-light":
     "Cast light on the wayfinder (1st-rank light spell).",
   "bipod-retrieve":

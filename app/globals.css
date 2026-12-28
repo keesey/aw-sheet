@@ -1393,6 +1393,12 @@ button {
   color: var(--text);
 }
 
+.action-row__spell {
+  flex-shrink: 0;
+  white-space: nowrap;
+  color: var(--text);
+}
+
 .action-row__speeds {
   flex-shrink: 0;
   font-weight: 600;

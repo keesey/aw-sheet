@@ -322,9 +322,18 @@ export function ActionRow({
           speedDelta={speedDelta}
         />
       ) : null;
+    const spellNote = action.spell ? (
+      <span className="action-row__spell">
+        <AonLink href={action.spell.url}>
+          <em>{action.spell.name}</em>
+        </AonLink>{" "}
+        rank {action.spell.rank}
+      </span>
+    ) : null;
     const aside =
-      speedNote || rollBonus || control ? (
+      spellNote || speedNote || rollBonus || control ? (
         <div className="action-row__aside">
+          {spellNote}
           {speedNote}
           {rollBonus}
           {control}
