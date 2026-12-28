@@ -1,17 +1,24 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import type { InventoryContainer } from "@/lib/types";
 import { bulkSelectOptions, bulkToUnits } from "@/lib/shim-sham/data/bulk";
+import { INVENTORY_CONTAINERS } from "@/lib/shim-sham/data/containers";
 import type { SaveFn } from "../../types";
 import { AonLink } from "../AonLink";
 
 export function AdHocItemForm({
-  currentBulk,
   maxBulk,
+  container,
+  onContainerChange,
+  roomError,
   save,
 }: {
-  currentBulk: number;
   maxBulk: number;
+  container: InventoryContainer;
+  onContainerChange: (container: InventoryContainer) => void;
+  /** Why an item of this Bulk (in Bulk units) can't go in the container, or null if it fits. */
+  roomError: (container: InventoryContainer, addedUnits: number) => string | null;
   save: SaveFn;
 }) {
   const bulkOptions = useMemo(() => bulkSelectOptions(maxBulk), [maxBulk]);
@@ -26,9 +33,9 @@ export function AdHocItemForm({
       setError("Name is required.");
       return;
     }
-    const addedUnits = bulkToUnits(bulk);
-    if (currentBulk > maxBulk || (addedUnits >= 1 && currentBulk + addedUnits > maxBulk)) {
-      setError(`Adding this item would exceed max bulk (${maxBulk}).`);
+    const noRoom = roomError(container, bulkToUnits(bulk));
+    if (noRoom) {
+      setError(noRoom);
       return;
     }
     const trimmedLink = link.trim();
@@ -40,6 +47,7 @@ export function AdHocItemForm({
           name: trimmedName,
           bulk,
           ...(trimmedLink ? { url: trimmedLink } : {}),
+          container,
         },
       ],
     }));
@@ -59,7 +67,7 @@ export function AdHocItemForm({
           addItem();
         }}
       >
-        <label className="ad-hoc-form__field">
+        <label className="ad-hoc-form__field ad-hoc-form__field--wide">
           <span className="ad-hoc-form__label">Name</span>
           <input
             type="text"
@@ -70,7 +78,7 @@ export function AdHocItemForm({
             required
           />
         </label>
-        <label className="ad-hoc-form__field">
+        <label className="ad-hoc-form__field ad-hoc-form__field--wide">
           <span className="ad-hoc-form__label">Link</span>
           <input
             type="url"
@@ -90,6 +98,20 @@ export function AdHocItemForm({
           >
             {bulkOptions.map((option) => (
               <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="ad-hoc-form__field ad-hoc-form__field--container">
+          <span className="ad-hoc-form__label">Container</span>
+          <select
+            value={container}
+            onChange={(event) => onContainerChange(event.target.value as InventoryContainer)}
+            className="ad-hoc-form__input"
+          >
+            {INVENTORY_CONTAINERS.map((option) => (
+              <option key={option.id} value={option.id}>
                 {option.label}
               </option>
             ))}

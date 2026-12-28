@@ -7,6 +7,7 @@ import type {
   WeaponCarryState,
 } from "@/lib/types";
 import { sanitizeOptionalUrl } from "@/lib/shim-sham/url";
+import { isInventoryContainer } from "@/lib/shim-sham/data/containers";
 
 export const MAX_NOTES_LENGTH = 32_768;
 export const MAX_REQUEST_BODY_BYTES = 65_536;
@@ -124,11 +125,15 @@ function parseAdHocItems(
     if (entry.url !== undefined && typeof entry.url === "string" && !url) {
       return undefined;
     }
+    if (entry.container !== undefined && !isInventoryContainer(entry.container)) {
+      return undefined;
+    }
     items.push({
       id: entry.id,
       name: entry.name,
       bulk: entry.bulk,
       ...(url ? { url } : {}),
+      ...(entry.container !== undefined ? { container: entry.container } : {}),
     });
   }
   return items;

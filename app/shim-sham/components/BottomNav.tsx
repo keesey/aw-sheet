@@ -7,7 +7,7 @@ export function BottomNav({ onSelect }: { onSelect: (panel: Panel) => void }) {
         Conditions
       </button>
       <button type="button" className="btn" onClick={() => onSelect("inventory")}>
-        Inventory
+        Equipment
       </button>
       <button type="button" className="btn" onClick={() => onSelect("levels")}>
         Levels

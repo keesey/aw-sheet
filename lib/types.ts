@@ -119,8 +119,13 @@ export type InventoryItem = {
   traits?: string[];
   notes?: string;
   equipmentGroup?: "armor" | "weapon" | "augmentation" | "worn" | "adventuring-gear" | "valuable";
+  /** Worn though not in the Worn Items group (e.g. a toolkit), so it's on the Worn tab. */
+  worn?: boolean;
   indented?: boolean;
 };
+
+/** Inventory panel tabs: where an item is kept. */
+export type InventoryContainer = "held" | "worn" | "stowed" | "hideaway" | "cloud" | "dropped";
 
 /** Session-only inventory entries added from the inventory panel. */
 export type AdHocInventoryItem = {
@@ -128,6 +133,8 @@ export type AdHocInventoryItem = {
   name: string;
   bulk: string;
   url?: string;
+  /** Defaults to stowed. */
+  container?: InventoryContainer;
 };
 
 type ProgressionEntryKind = "feat" | "class-feature";

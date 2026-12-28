@@ -1,6 +1,7 @@
 /** Bulk units: 10 L (light) = 1 bulk. Negligible (—) = 0. */
 import type { ActiveCondition, AdHocInventoryItem } from "@/lib/types";
 import { sanitizeOptionalUrl } from "@/lib/shim-sham/url";
+import { isInventoryContainer } from "@/lib/shim-sham/data/containers";
 
 /** Normalize user bulk input per AoN rules (number, L, or —). */
 function normalizeBulkValue(input: string): string | null {
@@ -39,6 +40,7 @@ export function normalizeAdHocItems(items: AdHocInventoryItem[] | undefined): Ad
         name,
         bulk,
         ...(url ? { url } : {}),
+        ...(isInventoryContainer(item.container) ? { container: item.container } : {}),
       };
     })
     .filter((item) => item.name.length > 0);

@@ -6,6 +6,8 @@ import {
   normalizeCloudStorage,
   stowedConsumableCount,
 } from "@/lib/shim-sham/data/cloud-storage";
+import { isCarriedContainer } from "@/lib/shim-sham/data/containers";
+import { adHocItemContainer, equipmentContainer } from "@/lib/shim-sham/data/inventory-containers";
 
 import { AON, AONP } from "@/lib/shim-sham/aon";
 import { compareByName } from "@/lib/shim-sham/sort";
@@ -140,6 +142,7 @@ export const SHIM_SHAM_INVENTORY: InventoryItem[] = [
     bulk: "L",
     url: `${AON}/treasure/20`,
     equipmentGroup: "adventuring-gear",
+    worn: true,
   },
   {
     id: "cable-line",
@@ -271,7 +274,7 @@ function sortWithUpgradesUnderParent(items: InventoryItem[]): InventoryItem[] {
 
 type InventoryRuntime = Pick<
   RuntimeState,
-  "consumables" | "batteries" | "chemTankCharges" | "adHocItems" | "cloudStorage"
+  "consumables" | "batteries" | "chemTankCharges" | "adHocItems" | "cloudStorage" | "weaponCarry"
 >;
 
 export const HIDEAWAY_LIMB_ID = "hideaway-limb";
@@ -297,11 +300,13 @@ const HIDEAWAY_LIMB_CONSUMABLES: { id: string; max?: number }[] = [
  */
 export function hideawayLimbContents(
   consumableCatalog: Consumable[],
-  runtime: Pick<RuntimeState, "consumables" | "cloudStorage">,
+  runtime: Pick<RuntimeState, "consumables" | "cloudStorage"> &
+    Partial<Pick<RuntimeState, "adHocItems">>,
 ): Record<string, number> {
   const cloud = normalizeCloudStorage(runtime, consumableCatalog);
-  // Work in tenths of Bulk so light items add up exactly.
-  let room = Math.round(HIDEAWAY_LIMB_CAPACITY_UNITS * 10);
+  // Work in tenths of Bulk so light items add up exactly. Ad hoc items put in the
+  // Hideaway Limb take their room first.
+  let room = Math.round(HIDEAWAY_LIMB_CAPACITY_UNITS * 10) - hideawayAdHocTenths(runtime.adHocItems);
   const contents: Record<string, number> = {};
   for (const { id, max } of HIDEAWAY_LIMB_CONSUMABLES) {
     const consumable = consumableCatalog.find((c) => c.id === id);
@@ -316,15 +321,44 @@ export function hideawayLimbContents(
   return contents;
 }
 
-/** One bulk entry per carried item (equipment piece, remaining consumable, battery, chem tank, ad hoc). */
+function hideawayAdHocTenths(items: RuntimeState["adHocItems"] | undefined): number {
+  return normalizeAdHocItems(items)
+    .filter((item) => adHocItemContainer(item) === "hideaway")
+    .reduce((total, item) => total + Math.round(bulkToUnits(item.bulk) * 10), 0);
+}
+
+/** Room left in the Hideaway Limb for ad hoc items, in Bulk (consumables give way to them). */
+export function hideawayLimbAdHocRoom(runtime: Pick<RuntimeState, "adHocItems">): number {
+  return Math.max(0, HIDEAWAY_LIMB_CAPACITY_UNITS * 10 - hideawayAdHocTenths(runtime.adHocItems)) / 10;
+}
+
+/** Bulk of everything in the Hideaway Limb (consumables and ad hoc items). */
+export function hideawayLimbBulk(
+  consumableCatalog: Consumable[],
+  runtime: Pick<RuntimeState, "consumables" | "cloudStorage" | "adHocItems">,
+): number {
+  const contents = hideawayLimbContents(consumableCatalog, runtime);
+  const consumableTenths = consumableCatalog.reduce(
+    (total, c) => total + (contents[c.id] ?? 0) * Math.round(bulkToUnits(c.bulk) * 10),
+    0,
+  );
+  return (consumableTenths + hideawayAdHocTenths(runtime.adHocItems)) / 10;
+}
+
+export const HIDEAWAY_LIMB_CAPACITY = HIDEAWAY_LIMB_CAPACITY_UNITS;
+
+/**
+ * One bulk entry per carried item (held, worn, stowed or in the Hideaway Limb):
+ * equipment, remaining consumables, batteries, chem tank and ad hoc items.
+ */
 function inventoryBulkItems(
   equipment: InventoryItem[],
   consumableCatalog: Consumable[],
   runtime: InventoryRuntime,
 ): { bulk: string }[] {
   const cloud = normalizeCloudStorage(runtime, consumableCatalog);
-  const items: { bulk: string }[] = equipment.filter(
-    (item) => !isEquipmentInCloudStorage(cloud, item.id),
+  const items: { bulk: string }[] = equipment.filter((item) =>
+    isCarriedContainer(equipmentContainer(item, equipment, runtime, consumableCatalog)),
   );
 
   for (const consumable of consumableCatalog) {
@@ -343,7 +377,7 @@ function inventoryBulkItems(
   items.push({ bulk: SHIM_SHAM_AMMUNITION.chemTank.bulk });
 
   for (const item of normalizeAdHocItems(runtime.adHocItems)) {
-    items.push({ bulk: item.bulk });
+    if (isCarriedContainer(adHocItemContainer(item))) items.push({ bulk: item.bulk });
   }
 
   return items;
@@ -372,6 +406,10 @@ function inventoryCloudStorageBulkItems(
     for (let i = 0; i < stowed; i++) {
       items.push({ bulk: consumable.bulk });
     }
+  }
+
+  for (const item of normalizeAdHocItems(runtime.adHocItems)) {
+    if (adHocItemContainer(item) === "cloud") items.push({ bulk: item.bulk });
   }
 
   return items;

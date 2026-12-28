@@ -32,6 +32,15 @@ describe("parseSheetPatch", () => {
       }),
     ).toBeNull();
   });
+
+  it("keeps an ad hoc item's container and rejects unknown containers", () => {
+    expect(
+      parseSheetPatch({ adHocItems: [{ id: "1", name: "Crate", bulk: "2", container: "cloud" }] }),
+    ).toEqual({ adHocItems: [{ id: "1", name: "Crate", bulk: "2", container: "cloud" }] });
+    expect(
+      parseSheetPatch({ adHocItems: [{ id: "1", name: "Crate", bulk: "2", container: "pocket" }] }),
+    ).toBeNull();
+  });
 });
 
 describe("parseLocalRuntime", () => {

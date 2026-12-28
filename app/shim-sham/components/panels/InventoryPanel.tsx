@@ -1,14 +1,25 @@
-import type { ReactNode } from "react";
-import type { CharacterSheet } from "@/lib/types";
+"use client";
+
+import { useState, type ReactNode } from "react";
+import type {
+  CharacterSheet,
+  Consumable,
+  InventoryContainer,
+  InventoryItem,
+  RuntimeState,
+} from "@/lib/types";
 import {
-  formatBulkLabel,
   formatBulkUnits,
   isOverburdenedByBulk,
+  normalizeAdHocItems,
 } from "@/lib/shim-sham/data/bulk";
 import { compareByName } from "@/lib/shim-sham/sort";
 import {
   getEquipmentGroups,
+  HIDEAWAY_LIMB_CAPACITY,
   HIDEAWAY_LIMB_ID,
+  hideawayLimbAdHocRoom,
+  hideawayLimbBulk,
   hideawayLimbContents,
   inventoryCloudStorageBulk,
   SHIM_SHAM_AMMUNITION,
@@ -26,10 +37,19 @@ import {
   stowedConsumableCount,
   toggleEquipmentInCloudStorage,
 } from "@/lib/shim-sham/data/cloud-storage";
+import { INVENTORY_CONTAINERS } from "@/lib/shim-sham/data/containers";
 import {
-  carryStateLabel,
+  adHocItemContainer,
+  equipmentContainer,
+  UPGRADE_PARENT_ITEM,
+} from "@/lib/shim-sham/data/inventory-containers";
+import {
   drawStrikesForInventoryItemPatch,
+  drawWeaponStrikePatch,
+  dropWeaponStrikePatch,
+  isAlwaysDrawnStrike,
   primaryStrikeIdForInventoryItem,
+  sheatheWeaponStrikePatch,
 } from "@/lib/shim-sham/data/weapon-carry";
 import {
   adjustProjectileMagazine,
@@ -40,9 +60,14 @@ import type { SaveFn } from "../../types";
 import { AonLink } from "../AonLink";
 import { BottomPanel } from "../BottomPanel";
 import { InventoryActionButton } from "../inventory/InventoryActionButton";
+import { InventoryCounter } from "../inventory/InventoryCounter";
 import { InventoryEquipmentItem } from "../inventory/InventoryEquipmentItem";
+import { InventoryTabs, inventoryTabId, inventoryTabPanelId } from "../inventory/InventoryTabs";
 import { AdHocItemForm } from "../inventory/AdHocItemForm";
 import { AdHocItemsList } from "../inventory/AdHocItemsList";
+
+const CHEM_TANK_MAX = 8;
+const ZERO_PISTOL_ID = "zero-pistol-item";
 
 /** Weapons with a built-in magazine: inventory item id → runtime field and capacity. */
 const MAGAZINE_BY_ITEM_ID: Record<string, { key: ProjectileMagazineKey; max: number }> = {
@@ -56,19 +81,39 @@ const MAGAZINE_BY_ITEM_ID: Record<string, { key: ProjectileMagazineKey; max: num
   },
 };
 
-function InventorySection({
-  title,
-  children,
-}: {
-  title: string;
-  children: ReactNode;
-}) {
+const CONTAINER_LABEL = Object.fromEntries(
+  INVENTORY_CONTAINERS.map((container) => [container.id, container.label]),
+) as Record<InventoryContainer, string>;
+
+type Section = { id: string; title: string; rows: ReactNode[] };
+
+function InventorySection({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="inventory-section stat-card">
       <div className="action-group-title">{title}</div>
       {children}
     </section>
   );
+}
+
+/** Where each remaining unit of a consumable is. */
+function consumableSplit(
+  consumable: Consumable,
+  runtime: RuntimeState,
+  catalog: Consumable[],
+  hideaway: Record<string, number>,
+): Record<InventoryContainer, number> {
+  const cloud = normalizeCloudStorage(runtime, catalog);
+  const carried = carriedConsumableCount(consumable, runtime, cloud);
+  const inHideaway = hideaway[consumable.id] ?? 0;
+  return {
+    held: 0,
+    worn: 0,
+    stowed: carried - inHideaway,
+    hideaway: inHideaway,
+    cloud: stowedConsumableCount(cloud, consumable.id),
+    dropped: 0,
+  };
 }
 
 export function InventoryPanel({
@@ -92,327 +137,417 @@ export function InventoryPanel({
   save: SaveFn;
   onClose: () => void;
 }) {
-  const cloudStorage = normalizeCloudStorage(runtime, data.consumableCatalog);
-  const cloudBulk = inventoryCloudStorageBulk(data.inventory, data.consumableCatalog, runtime);
-  const cloudBulkMax = cloudStorageCapacity(CLOUD_STORAGE_BOND_LEVEL);
-  const hideaway = hideawayLimbContents(data.consumableCatalog, runtime);
-  const hideawayNotes = (() => {
-    const parts = [...data.consumableCatalog]
-      .sort(compareByName)
-      .filter((c) => (hideaway[c.id] ?? 0) > 0)
-      .map((c) => `${hideaway[c.id]} ${c.name}`);
-    return parts.length > 0 ? `holds ${parts.join(", ")}` : "empty (holds up to 1 Bulk)";
-  })();
-
-  const consumablesContent = [...data.consumableCatalog]
-    .sort(compareByName)
-    .map((c) => {
-      const used = runtime.consumables[c.id] ?? 0;
-      const stowed = stowedConsumableCount(cloudStorage, c.id);
-      const carried = carriedConsumableCount(c, runtime, cloudStorage);
-      const inHideaway = hideaway[c.id] ?? 0;
-      const location = [
-        inHideaway > 0 ? `${inHideaway} in Hideaway` : null,
-        stowed > 0 ? `${stowed} in Cloud` : null,
-      ].filter(Boolean);
-      return (
-        <div key={c.id} className="inventory-item inventory-item--controls">
-          <div className="inventory-item__details">
-            <AonLink href={c.url}>{c.name}</AonLink>
-            {location.length > 0 ? (
-              <div className="strike-traits">
-                {[`${carried - inHideaway} on you`, ...location].join(" · ")}
-              </div>
-            ) : null}
-          </div>
-          <span className="inventory-item__bulk">{formatBulkLabel(c.bulk)}</span>
-          <div className="inventory-item__controls">
-            <span className="inventory-item__qty">
-              {carried + stowed}/{c.quantity}
-            </span>
-            <InventoryActionButton
-              kind="single"
-              label="Stow"
-              title="Stow in Cloud Storage (Interact)"
-              disabled={carried <= 0}
-              onClick={() =>
-                void save((runtime) => {
-                  const cloud = normalizeCloudStorage(runtime, data.consumableCatalog);
-                  const usedNow = runtime.consumables[c.id] ?? 0;
-                  return {
-                    cloudStorage: adjustStowedConsumable(cloud, c, usedNow, 1),
-                  };
-                })
-              }
-            />
-            <InventoryActionButton
-              kind="double"
-              label="Get"
-              title="Retrieve from Cloud Storage (2 Interact actions in play)"
-              disabled={stowed <= 0}
-              onClick={() =>
-                void save((runtime) => {
-                  const cloud = normalizeCloudStorage(runtime, data.consumableCatalog);
-                  const usedNow = runtime.consumables[c.id] ?? 0;
-                  return {
-                    cloudStorage: adjustStowedConsumable(cloud, c, usedNow, -1),
-                  };
-                })
-              }
-            />
-            <InventoryActionButton
-              kind="single"
-              label="Use"
-              title="Use item (Interact)"
-              disabled={carried <= 0}
-              onClick={() =>
-                void save((runtime) => {
-                  const usedNow = runtime.consumables[c.id] ?? 0;
-                  return {
-                    consumables: { ...runtime.consumables, [c.id]: usedNow + 1 },
-                  };
-                })
-              }
-            />
-            {used > 0 && (
-              <button
-                type="button"
-                className="btn btn-icon"
-                onClick={() =>
-                  void save((runtime) => {
-                    const currentUsed = runtime.consumables[c.id] ?? 0;
-                    return {
-                      consumables: {
-                        ...runtime.consumables,
-                        [c.id]: currentUsed - 1,
-                      },
-                    };
-                  })
-                }
-              >
-                ↩
-              </button>
-            )}
-          </div>
-        </div>
-      );
-    });
-
-  const ammunitionContent = (
-    <>
-      {runtime.batteries.map((b, i) => (
-        <div key={b.id} className="inventory-item inventory-item--controls">
-          <div className="inventory-item__details">
-            <AonLink href={aonAmmunition("2-batteries")}>Battery (Commercial)</AonLink>
-          </div>
-          <span className="inventory-item__bulk">
-            {formatBulkLabel(SHIM_SHAM_AMMUNITION.battery.bulk)}
-          </span>
-          <div className="inventory-item__controls">
-            <button
-              type="button"
-              className="btn btn-icon"
-              onClick={() => {
-                void save((runtime) => {
-                  const batteries = [...runtime.batteries];
-                  const current = batteries[i];
-                  if (!current) return {};
-                  batteries[i] = { ...current, charges: Math.max(0, current.charges - 1) };
-                  return { batteries };
-                });
-              }}
-            >
-              −
-            </button>
-            <span className="inventory-item__qty">
-              {b.charges}/{b.max}
-            </span>
-            <button
-              type="button"
-              className="btn btn-icon"
-              onClick={() => {
-                void save((runtime) => {
-                  const batteries = [...runtime.batteries];
-                  const current = batteries[i];
-                  if (!current) return {};
-                  batteries[i] = {
-                    ...current,
-                    charges: Math.min(current.max, current.charges + 1),
-                  };
-                  return { batteries };
-                });
-              }}
-            >
-              +
-            </button>
-          </div>
-        </div>
-      ))}
-      <div className="inventory-item inventory-item--controls">
-        <div className="inventory-item__details">
-          <AonLink href={aonAmmunition("3-chem-tanks")}>
-            Chem Tank (Commercial)
-          </AonLink>
-        </div>
-        <span className="inventory-item__bulk">
-          {formatBulkLabel(SHIM_SHAM_AMMUNITION.chemTank.bulk)}
-        </span>
-        <div className="inventory-item__controls">
-          <button
-            type="button"
-            className="btn btn-icon"
-            onClick={() =>
-              void save((runtime) => ({
-                chemTankCharges: Math.max(0, runtime.chemTankCharges - 1),
-              }))
-            }
-          >
-            −
-          </button>
-          <span className="inventory-item__qty">{runtime.chemTankCharges}/8</span>
-          <button
-            type="button"
-            className="btn btn-icon"
-            onClick={() =>
-              void save((runtime) => ({
-                chemTankCharges: Math.min(8, runtime.chemTankCharges + 1),
-              }))
-            }
-          >
-            +
-          </button>
-        </div>
-      </div>
-      <div className="inventory-item inventory-item--controls">
-        <div className="inventory-item__details">
-          <AonLink href={aonAmmunition("1-projectile-ammo")}>
-            Projectile Ammo
-          </AonLink>
-        </div>
-        <span className="inventory-item__bulk">
-          {formatBulkLabel(SHIM_SHAM_AMMUNITION.projectile.bulk)}
-        </span>
-        <div className="inventory-item__controls">
-          <button
-            type="button"
-            className="btn btn-icon"
-            onClick={() =>
-              void save((runtime) => ({
-                projectileRounds: Math.max(0, runtime.projectileRounds - 1),
-              }))
-            }
-          >
-            −
-          </button>
-          <span className="inventory-item__qty">{runtime.projectileRounds}</span>
-          <button
-            type="button"
-            className="btn btn-icon"
-            onClick={() =>
-              void save((runtime) => ({
-                projectileRounds: runtime.projectileRounds + 1,
-              }))
-            }
-          >
-            +
-          </button>
-        </div>
-      </div>
-    </>
-  );
-
-  const magazineControls = (itemId: string) => {
-    const magazine = MAGAZINE_BY_ITEM_ID[itemId];
-    if (!magazine || isEquipmentInCloudStorage(cloudStorage, itemId)) return null;
-    const adjust = (delta: number) =>
-      void save((runtime) => adjustProjectileMagazine(runtime, magazine.key, delta) ?? {});
-    return (
-      <>
-        <button
-          type="button"
-          className="btn btn-icon"
-          title="Remove a loaded round"
-          onClick={() => adjust(-1)}
-        >
-          −
-        </button>
-        <span className="inventory-item__qty" title="Rounds loaded">
-          {runtime[magazine.key]}/{magazine.max}
-        </span>
-        <button
-          type="button"
-          className="btn btn-icon"
-          title="Load a round"
-          onClick={() => adjust(1)}
-        >
-          +
-        </button>
-      </>
-    );
+  const [tab, setTab] = useState<InventoryContainer>("held");
+  const [adHocContainer, setAdHocContainer] = useState<InventoryContainer>("held");
+  const selectTab = (container: InventoryContainer) => {
+    setTab(container);
+    setAdHocContainer(container);
   };
 
+  const catalog = data.consumableCatalog;
+  const cloudBulk = inventoryCloudStorageBulk(data.inventory, catalog, runtime);
+  const cloudBulkMax = cloudStorageCapacity(CLOUD_STORAGE_BOND_LEVEL);
+  const hideaway = hideawayLimbContents(catalog, runtime);
+  // Light items in the Hideaway Limb (10 L = 1 Bulk).
+  const hideawayLight = Math.round(hideawayLimbBulk(catalog, runtime) * 10);
+  const adHocItems = normalizeAdHocItems(runtime.adHocItems);
   const overburdened = isOverburdenedByBulk(inventoryBulk, strModifier);
 
-  const sections = [
-    ...(runtime.adHocItems.length > 0
-      ? [
-          {
-            id: "ad-hoc",
-            title: "Ad Hoc",
-            content: <AdHocItemsList items={runtime.adHocItems} save={save} />,
-          },
-        ]
-      : []),
-    ...getEquipmentGroups(data.inventory).map((group) => ({
+  const toggleCloud = (itemId: string) =>
+    void save((runtime) => {
+      const cloud = normalizeCloudStorage(runtime, catalog);
+      const wasInCloud = isEquipmentInCloudStorage(cloud, itemId);
+      const cloudStorage = toggleEquipmentInCloudStorage(cloud, itemId);
+      if (wasInCloud && !isEquipmentInCloudStorage(cloudStorage, itemId)) {
+        // Gear leaving Cloud Storage arrives drawn.
+        return {
+          cloudStorage,
+          ...drawStrikesForInventoryItemPatch({ ...runtime, cloudStorage }, catalog, itemId),
+        };
+      }
+      return { cloudStorage };
+    });
+
+  const carryPatch =
+    (
+      strikeId: string,
+      patch: typeof drawWeaponStrikePatch,
+    ) =>
+    () =>
+      void save((runtime) => patch(runtime, catalog, strikeId) ?? {});
+
+  const equipmentControls = (item: InventoryItem, container: InventoryContainer): ReactNode => {
+    const buttons: ReactNode[] = [];
+    const strikeId = UPGRADE_PARENT_ITEM[item.id] ? null : primaryStrikeIdForInventoryItem(item.id);
+    if (strikeId && !isAlwaysDrawnStrike(strikeId)) {
+      if (container === "stowed") {
+        buttons.push(
+          <InventoryActionButton
+            key="draw"
+            kind="single"
+            label="Draw"
+            title="Draw (Interact)"
+            onClick={carryPatch(strikeId, drawWeaponStrikePatch)}
+          />,
+        );
+      } else if (container === "held") {
+        buttons.push(
+          <InventoryActionButton
+            key="sheathe"
+            kind="single"
+            label="Sheathe"
+            title="Sheathe (Interact)"
+            onClick={carryPatch(strikeId, sheatheWeaponStrikePatch)}
+          />,
+          <InventoryActionButton
+            key="drop"
+            kind="free"
+            label="Drop"
+            title="Drop (Release)"
+            onClick={carryPatch(strikeId, dropWeaponStrikePatch)}
+          />,
+        );
+      } else if (container === "dropped") {
+        buttons.push(
+          <InventoryActionButton
+            key="pick-up"
+            kind="single"
+            label="Pick Up"
+            title="Pick up and draw (Interact)"
+            onClick={carryPatch(strikeId, drawWeaponStrikePatch)}
+          />,
+        );
+      }
+    }
+    if (isStowableEquipment(item.id) && container !== "dropped") {
+      buttons.push(
+        container === "cloud" ? (
+          <InventoryActionButton
+            key="cloud"
+            kind="double"
+            label="Get"
+            title="Retrieve from Cloud Storage (2 Interact actions in play)"
+            onClick={() => toggleCloud(item.id)}
+          />
+        ) : (
+          <InventoryActionButton
+            key="cloud"
+            kind="single"
+            label="Cloud"
+            title="Stow in Cloud Storage (Interact)"
+            onClick={() => toggleCloud(item.id)}
+          />
+        ),
+      );
+    }
+    return buttons.length > 0 ? buttons : null;
+  };
+
+  /** Ammunition kept with a weapon: the Zero Pistol's chem tank, loaded projectile rounds. */
+  const weaponAmmoRows = (item: InventoryItem, container: InventoryContainer): ReactNode[] => {
+    const editable = container !== "cloud";
+    if (item.id === ZERO_PISTOL_ID) {
+      return [
+        <InventoryEquipmentItem
+          key={`${item.id}-chem-tank`}
+          item={{
+            name: "Chem Tank (Commercial)",
+            bulk: SHIM_SHAM_AMMUNITION.chemTank.bulk,
+            url: aonAmmunition("3-chem-tanks"),
+            indented: true,
+          }}
+          controls={
+            <InventoryCounter
+              label="Chem tank charges"
+              value={runtime.chemTankCharges}
+              max={CHEM_TANK_MAX}
+              onChange={
+                editable
+                  ? (delta) =>
+                      void save((runtime) => ({
+                        chemTankCharges: Math.max(
+                          0,
+                          Math.min(CHEM_TANK_MAX, runtime.chemTankCharges + delta),
+                        ),
+                      }))
+                  : undefined
+              }
+            />
+          }
+        />,
+      ];
+    }
+    const magazine = MAGAZINE_BY_ITEM_ID[item.id];
+    if (magazine) {
+      return [
+        <InventoryEquipmentItem
+          key={`${item.id}-loaded`}
+          item={{
+            name: "Projectile Ammo (loaded)",
+            bulk: SHIM_SHAM_AMMUNITION.projectile.bulk,
+            url: aonAmmunition("1-projectile-ammo"),
+            indented: true,
+          }}
+          controls={
+            <InventoryCounter
+              label="Rounds loaded"
+              value={runtime[magazine.key]}
+              max={magazine.max}
+              onChange={
+                editable
+                  ? (delta) =>
+                      void save(
+                        (runtime) => adjustProjectileMagazine(runtime, magazine.key, delta) ?? {},
+                      )
+                  : undefined
+              }
+            />
+          }
+        />,
+      ];
+    }
+    return [];
+  };
+
+  const equipmentSections = (container: InventoryContainer): Section[] => {
+    const items = data.inventory.filter(
+      (item) => equipmentContainer(item, data.inventory, runtime, catalog) === container,
+    );
+    return getEquipmentGroups(items).map((group) => ({
       id: group.id,
       title: group.label,
-      content: group.items.map((item) => (
+      rows: group.items.flatMap((item) => [
         <InventoryEquipmentItem
           key={item.id}
-          item={item.id === HIDEAWAY_LIMB_ID ? { ...item, notes: hideawayNotes } : item}
-          inCloudStorage={isEquipmentInCloudStorage(cloudStorage, item.id)}
-          carryLabel={
-            primaryStrikeIdForInventoryItem(item.id)
-              ? carryStateLabel(runtime, data.consumableCatalog, primaryStrikeIdForInventoryItem(item.id)!)
-              : null
+          item={
+            item.id === HIDEAWAY_LIMB_ID
+              ? {
+                  ...item,
+                  notes: `${hideawayLight}/${HIDEAWAY_LIMB_CAPACITY * 10} L used`,
+                }
+              : item
           }
-          controls={magazineControls(item.id)}
-          onToggleCloudStorage={!isStowableEquipment(item.id) ? undefined : () =>
-            void save((runtime) => {
-              const cloud = normalizeCloudStorage(runtime, data.consumableCatalog);
-              const wasInCloud = isEquipmentInCloudStorage(cloud, item.id);
-              const cloudStorage = toggleEquipmentInCloudStorage(cloud, item.id);
-              const retrieved = wasInCloud && !isEquipmentInCloudStorage(cloudStorage, item.id);
-              if (retrieved) {
-                return {
-                  cloudStorage,
-                  ...drawStrikesForInventoryItemPatch(
-                    { ...runtime, cloudStorage },
-                    data.consumableCatalog,
-                    item.id,
-                  ),
+          controls={equipmentControls(item, container)}
+        />,
+        ...weaponAmmoRows(item, container),
+      ]),
+    }));
+  };
+
+  const spendConsumable = (c: Consumable) =>
+    void save((runtime) => ({
+      consumables: { ...runtime.consumables, [c.id]: (runtime.consumables[c.id] ?? 0) + 1 },
+    }));
+  const undoUseConsumable = (c: Consumable) =>
+    void save((runtime) => ({
+      consumables: {
+        ...runtime.consumables,
+        [c.id]: Math.max(0, (runtime.consumables[c.id] ?? 0) - 1),
+      },
+    }));
+  const moveConsumableToCloud = (c: Consumable, delta: 1 | -1) =>
+    void save((runtime) => {
+      const cloud = normalizeCloudStorage(runtime, catalog);
+      return {
+        cloudStorage: adjustStowedConsumable(cloud, c, runtime.consumables[c.id] ?? 0, delta),
+      };
+    });
+
+  const consumableRows = (container: InventoryContainer): ReactNode[] =>
+    [...catalog].sort(compareByName).flatMap((c) => {
+      const split = consumableSplit(c, runtime, catalog, hideaway);
+      const used = runtime.consumables[c.id] ?? 0;
+      const count = split[container];
+      // Keep a used-up item on the Stowed tab so its use can be undone.
+      if (count <= 0 && !(container === "stowed" && used > 0)) return [];
+      const remaining = c.quantity - used;
+      const elsewhere = INVENTORY_CONTAINERS.filter(
+        ({ id }) => id !== container && split[id] > 0,
+      ).map(({ id }) => `${split[id]} ${CONTAINER_LABEL[id]}`);
+      const notes = [`${remaining}/${c.quantity} left`, ...elsewhere].join(" · ");
+      const carried = container === "stowed" || container === "hideaway";
+      return [
+        <InventoryEquipmentItem
+          key={c.id}
+          item={{ name: c.name, bulk: c.bulk, url: c.url, traits: [notes] }}
+          controls={
+            <>
+              <span className="inventory-item__qty" title={`In ${CONTAINER_LABEL[container]}`}>
+                {count}
+              </span>
+              {carried ? (
+                <>
+                  <InventoryActionButton
+                    kind="single"
+                    label="Cloud"
+                    title="Stow in Cloud Storage (Interact)"
+                    disabled={count <= 0}
+                    onClick={() => moveConsumableToCloud(c, 1)}
+                  />
+                  <InventoryActionButton
+                    kind="single"
+                    label="Use"
+                    title="Use item (Interact)"
+                    disabled={count <= 0}
+                    onClick={() => spendConsumable(c)}
+                  />
+                </>
+              ) : null}
+              {container === "cloud" ? (
+                <InventoryActionButton
+                  kind="double"
+                  label="Get"
+                  title="Retrieve from Cloud Storage (2 Interact actions in play)"
+                  onClick={() => moveConsumableToCloud(c, -1)}
+                />
+              ) : null}
+              {container === "stowed" && used > 0 ? (
+                <button
+                  type="button"
+                  className="btn btn-icon"
+                  aria-label={`Undo using ${c.name}`}
+                  onClick={() => undoUseConsumable(c)}
+                >
+                  ↩
+                </button>
+              ) : null}
+            </>
+          }
+        />,
+      ];
+    });
+
+  /** Spare ammunition carried loose (loaded rounds and the chem tank sit with their weapons). */
+  const spareAmmoRows = (): ReactNode[] => [
+    ...runtime.batteries.map((battery, i) => (
+      <InventoryEquipmentItem
+        key={battery.id}
+        item={{
+          name: "Battery (Commercial)",
+          bulk: SHIM_SHAM_AMMUNITION.battery.bulk,
+          url: aonAmmunition("2-batteries"),
+        }}
+        controls={
+          <InventoryCounter
+            label="Battery charges"
+            value={battery.charges}
+            max={battery.max}
+            onChange={(delta) =>
+              void save((runtime) => {
+                const batteries = [...runtime.batteries];
+                const current = batteries[i];
+                if (!current) return {};
+                batteries[i] = {
+                  ...current,
+                  charges: Math.max(0, Math.min(current.max, current.charges + delta)),
                 };
-              }
-              return { cloudStorage };
-            })
+                return { batteries };
+              })
+            }
+          />
+        }
+      />
+    )),
+    <InventoryEquipmentItem
+      key="projectile-spare"
+      item={{
+        name: "Projectile Ammo",
+        bulk: SHIM_SHAM_AMMUNITION.projectile.bulk,
+        url: aonAmmunition("1-projectile-ammo"),
+      }}
+      controls={
+        <InventoryCounter
+          label="Spare projectile rounds"
+          value={runtime.projectileRounds}
+          onChange={(delta) =>
+            void save((runtime) => ({
+              projectileRounds: Math.max(0, runtime.projectileRounds + delta),
+            }))
           }
         />
-      )),
-    })),
-    {
-      id: "consumables",
-      title: "Consumables",
-      content: consumablesContent,
-    },
-    {
-      id: "ammunition",
-      title: "Ammunition",
-      content: ammunitionContent,
-    },
-  ].sort((a, b) => compareByName({ name: a.title }, { name: b.title }));
+      }
+    />,
+  ];
+
+  const sectionsFor = (container: InventoryContainer): Section[] => {
+    const adHoc = adHocItems.filter((item) => adHocItemContainer(item) === container);
+    const sections: Section[] = [
+      ...equipmentSections(container),
+      { id: "consumables", title: "Consumables", rows: consumableRows(container) },
+      {
+        id: "ammunition",
+        title: "Ammunition",
+        rows: container === "stowed" ? spareAmmoRows() : [],
+      },
+      {
+        id: "ad-hoc",
+        title: "Ad Hoc",
+        rows: adHoc.length > 0 ? [<AdHocItemsList key="ad-hoc" items={adHoc} save={save} />] : [],
+      },
+    ];
+    return sections
+      .filter((section) => section.rows.length > 0)
+      .sort((a, b) => compareByName({ name: a.title }, { name: b.title }));
+  };
+
+  const sectionsByContainer = Object.fromEntries(
+    INVENTORY_CONTAINERS.map(({ id }) => [id, sectionsFor(id)]),
+  ) as Record<InventoryContainer, Section[]>;
+  const counts = Object.fromEntries(
+    INVENTORY_CONTAINERS.map(({ id }) => [
+      id,
+      sectionsByContainer[id].reduce(
+        (total, section) =>
+          total +
+          (section.id === "ad-hoc"
+            ? adHocItems.filter((item) => adHocItemContainer(item) === id).length
+            : section.rows.length),
+        0,
+      ),
+    ]),
+  ) as Record<InventoryContainer, number>;
+  const sections = sectionsByContainer[tab];
+
+  const tabSummary: Record<InventoryContainer, ReactNode> = {
+    held: "Drawn weapons and anything in hand.",
+    worn: "Armor and its upgrades, augmentations and worn gear.",
+    stowed: "Carried in pockets and packs.",
+    hideaway: (
+      <>
+        {hideawayLight}/{HIDEAWAY_LIMB_CAPACITY * 10} L · counts as carried
+      </>
+    ),
+    cloud: (
+      <>
+        <AonLink href={CLOUD_STORAGE_FEAT_URL}>Cloud Storage</AonLink> ({CLOUD_STORAGE_PARTNER}):{" "}
+        {formatBulkUnits(cloudBulk)}/{cloudBulkMax} Bulk · not carried · Get = 2 actions
+      </>
+    ),
+    dropped: "On the ground; not carried.",
+  };
+
+  const roomError = (container: InventoryContainer, addedUnits: number): string | null => {
+    switch (container) {
+      case "cloud":
+        return cloudBulk + addedUnits > cloudBulkMax
+          ? `Cloud Storage holds up to ${cloudBulkMax} Bulk.`
+          : null;
+      case "hideaway":
+        return addedUnits > hideawayLimbAdHocRoom(runtime)
+          ? `The Hideaway Limb holds up to ${HIDEAWAY_LIMB_CAPACITY} Bulk.`
+          : null;
+      case "dropped":
+        return null;
+      default:
+        return inventoryBulk > inventoryBulkMax ||
+          (addedUnits >= 1 && inventoryBulk + addedUnits > inventoryBulkMax)
+          ? `Adding this item would exceed max bulk (${inventoryBulkMax}).`
+          : null;
+    }
+  };
 
   return (
-    <BottomPanel title="Inventory" onClose={onClose} fullScreen>
+    <BottomPanel title="Equipment" onClose={onClose} fullScreen>
       <div className="inventory-layout">
         <div className="inventory-bulk">
           <div className="inventory-bulk__row">
@@ -423,22 +558,7 @@ export function InventoryPanel({
               <span className="inventory-bulk__sep" aria-hidden>
                 ·
               </span>
-              <span className="inventory-bulk__note">
-                Encumbered at {5 + strModifier}+
-              </span>
-              <span className="inventory-bulk__sep" aria-hidden>
-                ·
-              </span>
-              <span className="inventory-bulk__cloud">
-                <AonLink href={CLOUD_STORAGE_FEAT_URL}>Cloud</AonLink> ({CLOUD_STORAGE_PARTNER}
-                ): {formatBulkUnits(cloudBulk)}/{cloudBulkMax}
-              </span>
-              <span className="inventory-bulk__sep inventory-bulk__sep--hide-narrow" aria-hidden>
-                ·
-              </span>
-              <span className="inventory-bulk__hint">
-                Stowed excluded · Get = 2 actions
-              </span>
+              <span className="inventory-bulk__note">Encumbered at {5 + strModifier}+</span>
             </div>
             <div className="inventory-bulk__bar hp-bar bulk-bar">
               <div
@@ -454,17 +574,33 @@ export function InventoryPanel({
           ) : null}
         </div>
 
-        <div className="inventory-sections">
-          {sections.map((section) => (
-            <InventorySection key={section.id} title={section.title}>
-              {section.content}
-            </InventorySection>
-          ))}
+        <InventoryTabs active={tab} counts={counts} onSelect={selectTab} />
+
+        <div
+          className="inventory-tabpanel"
+          role="tabpanel"
+          id={inventoryTabPanelId(tab)}
+          aria-labelledby={inventoryTabId(tab)}
+        >
+          <p className="inventory-tabpanel__summary">{tabSummary[tab]}</p>
+          <div className="inventory-sections">
+            {sections.length > 0 ? (
+              sections.map((section) => (
+                <InventorySection key={section.id} title={section.title}>
+                  {section.rows}
+                </InventorySection>
+              ))
+            ) : (
+              <p className="inventory-tabpanel__empty">Nothing here.</p>
+            )}
+          </div>
         </div>
 
         <AdHocItemForm
-          currentBulk={inventoryBulk}
           maxBulk={inventoryBulkMax}
+          container={adHocContainer}
+          onContainerChange={setAdHocContainer}
+          roomError={roomError}
           save={save}
         />
       </div>

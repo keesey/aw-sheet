@@ -14,7 +14,7 @@ Rules reference: [Archives of Nethys (Starfinder 2e)](https://2e.aonsrd.com).
 - **Strikes & area weapons** — level-scaling attacks, MAP, crit doubling, Deadly on crit, Zero Pistol range-increment penalties
 - **Skills & actions** — AoN links, Stylish Combatant (+1 / +2 at 9+) and Continuous Flair (exploration at 11+), bravado actions
 - **Conditions** — AoN-accurate effects (e.g. fatigued → AC/saves only; enfeebled/clumsy/stupefied via attribute deltas)
-- **Inventory** — equipment view, consumable use tracking, batteries, chem tank, ad hoc items, bulk/encumbrance warnings
+- **Equipment** — tabs for each container (Held, Worn, Stowed, Hideaway Limb, Cloud Storage, Dropped), consumable use tracking, ammunition with the weapons using it, ad hoc items in any container, bulk/encumbrance warnings
 - **Progression** — level up through 15 (Levels panel: feats, class features, attribute boosts)
 - **Rest** — header button; CON×level heal, reset dailies, tick doomed/drained down
 - **Notes** — editable runtime notes with automatic session log entries

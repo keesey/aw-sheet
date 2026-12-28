@@ -1119,6 +1119,88 @@ button {
   margin-top: 0;
 }
 
+.inventory-tabs {
+  flex-shrink: 0;
+  display: flex;
+  gap: 0.25rem;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--border);
+  -webkit-overflow-scrolling: touch;
+}
+
+.inventory-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-shrink: 0;
+  min-height: 40px;
+  padding: 0 0.75rem;
+  border: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.inventory-tab:hover {
+  color: var(--text);
+}
+
+.inventory-tab--active {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+}
+
+.inventory-tab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.inventory-tab__count {
+  min-width: 1.25rem;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.inventory-tabpanel {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.inventory-tabpanel__summary {
+  flex-shrink: 0;
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.inventory-tabpanel__empty {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.inventory-item__move {
+  min-height: 32px;
+  max-width: 8.5rem;
+  font-size: 0.8rem;
+}
+
 .inventory-sections {
   flex: 1;
   min-height: 0;
@@ -1195,9 +1277,19 @@ button {
 
 .ad-hoc-form {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto auto;
   gap: 0.5rem 0.65rem;
   width: 100%;
+}
+
+@media (max-width: 520px) {
+  .ad-hoc-form {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .ad-hoc-form__field--wide {
+    grid-column: 1 / -1;
+  }
 }
 
 .ad-hoc-form__field--bulk {
@@ -1257,7 +1349,7 @@ button {
   color: var(--danger);
 }
 
-.inventory-item--indented {
+.inventory-item.inventory-item--indented {
   padding-left: 1rem;
 }
 
