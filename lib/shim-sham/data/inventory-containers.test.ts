@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { InventoryContainer, RuntimeState } from "@/lib/types";
 import { equipmentContainer } from "@/lib/shim-sham/data/inventory-containers";
+import { isStowableEquipment } from "@/lib/shim-sham/data/cloud-storage";
 import {
   hideawayLimbContents,
   inventoryCloudStorageBulk,
@@ -45,7 +46,7 @@ describe("equipment containers", () => {
     expect(containerOf("baton-item", runtime)).toBe("dropped");
     expect(containerOf("breaching-gun-item", runtime)).toBe("cloud");
     expect(containerOf("bipod-breaching-gun", runtime)).toBe("cloud");
-    expect(containerOf("cable-line", runtime)).toBe("stowed");
+    expect(containerOf("cable-line", runtime)).toBe("hideaway");
   });
 
   it("leaves dropped and cloud gear out of carried Bulk", () => {
@@ -55,6 +56,62 @@ describe("equipment containers", () => {
       inventoryTotalBulk(SHIM_SHAM_INVENTORY, SHIM_SHAM_CONSUMABLES, r);
     // Crossbolter (2) plus its light reinforced stock.
     expect(carried(base) - carried(dropped)).toBe(2);
+  });
+});
+
+describe("adventuring gear", () => {
+  const base: RuntimeState = {
+    ...createDefaultRuntime(10),
+    cloudStorage: { equipmentIds: [], consumables: {} },
+  };
+
+  it("goes where it was last put, else its usual place", () => {
+    expect(containerOf("infiltrator-tools", base)).toBe("worn");
+    expect(containerOf("cable-line", base)).toBe("hideaway");
+    const moved = {
+      ...base,
+      gearContainer: { "infiltrator-tools": "stowed" as const, "cable-line": "held" as const },
+    };
+    expect(containerOf("infiltrator-tools", moved)).toBe("stowed");
+    expect(containerOf("cable-line", moved)).toBe("held");
+  });
+
+  it("can only be worn if wearable, and Cloud Storage wins", () => {
+    expect(containerOf("cable-line", { ...base, gearContainer: { "cable-line": "worn" } })).toBe(
+      "hideaway",
+    );
+    expect(
+      containerOf("cable-line", {
+        ...base,
+        gearContainer: { "cable-line": "held" },
+        cloudStorage: { equipmentIds: ["cable-line"], consumables: {} },
+      }),
+    ).toBe("cloud");
+  });
+});
+
+describe("attached items", () => {
+  it("can't be stowed in Cloud Storage on their own but go with their weapon", () => {
+    expect(isStowableEquipment("reinforced-stock")).toBe(false);
+    const runtime: RuntimeState = {
+      ...createDefaultRuntime(10),
+      cloudStorage: { equipmentIds: ["crossbolter-item"], consumables: {} },
+    };
+    expect(containerOf("reinforced-stock", runtime)).toBe("cloud");
+    const empty = { ...runtime, cloudStorage: { equipmentIds: [], consumables: {} } };
+    // Nine light trinkets alone round down to 0 Bulk; the Crossbolter (2) and its light
+    // stock bring the total to exactly 3, so the stock must be counted.
+    const withNine = (r: RuntimeState) =>
+      inventoryCloudStorageBulk(SHIM_SHAM_INVENTORY, SHIM_SHAM_CONSUMABLES, {
+        ...r,
+        adHocItems: Array.from({ length: 9 }, (_, i) => ({
+          id: `l${i}`,
+          name: "Trinket",
+          bulk: "L",
+          container: "cloud" as const,
+        })),
+      });
+    expect(withNine(runtime) - withNine(empty)).toBe(3);
   });
 });
 

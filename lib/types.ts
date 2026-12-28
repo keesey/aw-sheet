@@ -109,6 +109,8 @@ export type Consumable = {
   url: string;
   quantity: number;
   bulk: string;
+  /** Inventory section: medical items (medpatches, hypopens, serums) or grenades. */
+  group: "medical" | "grenade";
 };
 
 export type InventoryItem = {
@@ -119,8 +121,13 @@ export type InventoryItem = {
   traits?: string[];
   notes?: string;
   equipmentGroup?: "armor" | "weapon" | "augmentation" | "worn" | "adventuring-gear" | "valuable";
-  /** Worn though not in the Worn Items group (e.g. a toolkit), so it's on the Worn tab. */
-  worn?: boolean;
+  /**
+   * Where the item is kept when not in Cloud Storage, if not decided by its group
+   * (e.g. a toolkit that's worn, gear kept in the Hideaway Limb).
+   */
+  container?: "worn" | "hideaway";
+  /** Can be worn (e.g. a toolkit), so it can be moved to the Worn tab. */
+  wearable?: boolean;
   indented?: boolean;
 };
 
@@ -173,6 +180,9 @@ export type CloudStorageState = {
 
 export type WeaponCarryState = "stowed" | "drawn" | "dropped";
 
+/** Where a piece of adventuring gear is when it isn't in Cloud Storage. */
+export type GearContainer = "held" | "worn" | "stowed" | "hideaway";
+
 export type RuntimeState = {
   level: number;
   currentHp: number;
@@ -204,6 +214,8 @@ export type RuntimeState = {
   cloudStorage?: CloudStorageState;
   /** On-person weapon state by strike id (e.g. rapier, crossbolter). */
   weaponCarry?: Record<string, WeaponCarryState>;
+  /** Adventuring gear moved from its usual place, by inventory item id. */
+  gearContainer?: Record<string, GearContainer>;
 };
 
 export type CharacterSheet = {

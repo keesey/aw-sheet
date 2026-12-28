@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import type {
   CharacterSheet,
   Consumable,
+  GearContainer,
   InventoryContainer,
   InventoryItem,
   RuntimeState,
@@ -18,7 +19,7 @@ import {
   getEquipmentGroups,
   HIDEAWAY_LIMB_CAPACITY,
   HIDEAWAY_LIMB_ID,
-  hideawayLimbAdHocRoom,
+  hideawayLimbRoomForItems,
   hideawayLimbBulk,
   hideawayLimbContents,
   inventoryCloudStorageBulk,
@@ -56,6 +57,7 @@ import {
   type ProjectileMagazineKey,
 } from "@/lib/shim-sham/rules/projectile-ammo";
 import { aonAmmunition } from "@/lib/shim-sham/aon";
+import { bulkToUnits } from "@/lib/shim-sham/data/bulk";
 import type { SaveFn } from "../../types";
 import { AonLink } from "../AonLink";
 import { BottomPanel } from "../BottomPanel";
@@ -151,6 +153,7 @@ export function InventoryPanel({
   // Light items in the Hideaway Limb (10 L = 1 Bulk).
   const hideawayLight = Math.round(hideawayLimbBulk(catalog, runtime) * 10);
   const adHocItems = normalizeAdHocItems(runtime.adHocItems);
+  const hideawayLimbUrl = data.inventory.find((item) => item.id === HIDEAWAY_LIMB_ID)?.url;
   const overburdened = isOverburdenedByBulk(inventoryBulk, strModifier);
 
   const toggleCloud = (itemId: string) =>
@@ -160,9 +163,13 @@ export function InventoryPanel({
       const cloudStorage = toggleEquipmentInCloudStorage(cloud, itemId);
       if (wasInCloud && !isEquipmentInCloudStorage(cloudStorage, itemId)) {
         // Gear leaving Cloud Storage arrives drawn.
+        const item = data.inventory.find((candidate) => candidate.id === itemId);
         return {
           cloudStorage,
           ...drawStrikesForInventoryItemPatch({ ...runtime, cloudStorage }, catalog, itemId),
+          ...(item?.equipmentGroup === "adventuring-gear"
+            ? { gearContainer: { ...runtime.gearContainer, [itemId]: "held" as const } }
+            : {}),
         };
       }
       return { cloudStorage };
@@ -176,8 +183,64 @@ export function InventoryPanel({
     () =>
       void save((runtime) => patch(runtime, catalog, strikeId) ?? {});
 
-  const equipmentControls = (item: InventoryItem, container: InventoryContainer): ReactNode => {
+  const moveGear = (itemId: string, to: GearContainer) =>
+    void save((runtime) => ({ gearContainer: { ...runtime.gearContainer, [itemId]: to } }));
+
+  /** Draw, stow (to normal stowage or the Hideaway Limb) and wear adventuring gear. */
+  const gearButtons = (item: InventoryItem, container: InventoryContainer): ReactNode[] => {
+    if (item.equipmentGroup !== "adventuring-gear") return [];
+    if (container === "cloud" || container === "dropped") return [];
     const buttons: ReactNode[] = [];
+    if (container === "held") {
+      const fitsInLimb = bulkToUnits(item.bulk) <= hideawayLimbRoomForItems(runtime);
+      buttons.push(
+        <InventoryActionButton
+          key="stow"
+          kind="single"
+          label="Stow"
+          title="Stow on your person (Interact)"
+          onClick={() => moveGear(item.id, "stowed")}
+        />,
+        <InventoryActionButton
+          key="limb"
+          kind="single"
+          label="Limb"
+          title={
+            fitsInLimb
+              ? "Stow in the Hideaway Limb (Interact)"
+              : "The Hideaway Limb has no room for this"
+          }
+          disabled={!fitsInLimb}
+          onClick={() => moveGear(item.id, "hideaway")}
+        />,
+      );
+    } else {
+      buttons.push(
+        <InventoryActionButton
+          key="draw"
+          kind="single"
+          label="Draw"
+          title="Draw (Interact)"
+          onClick={() => moveGear(item.id, "held")}
+        />,
+      );
+    }
+    if (item.wearable && container !== "worn") {
+      buttons.push(
+        <InventoryActionButton
+          key="wear"
+          kind="single"
+          label="Wear"
+          title="Wear (Interact)"
+          onClick={() => moveGear(item.id, "worn")}
+        />,
+      );
+    }
+    return buttons;
+  };
+
+  const equipmentControls = (item: InventoryItem, container: InventoryContainer): ReactNode => {
+    const buttons: ReactNode[] = gearButtons(item, container);
     const strikeId = UPGRADE_PARENT_ITEM[item.id] ? null : primaryStrikeIdForInventoryItem(item.id);
     if (strikeId && !isAlwaysDrawnStrike(strikeId)) {
       if (container === "stowed") {
@@ -353,71 +416,77 @@ export function InventoryPanel({
       };
     });
 
-  const consumableRows = (container: InventoryContainer): ReactNode[] =>
-    [...catalog].sort(compareByName).flatMap((c) => {
-      const split = consumableSplit(c, runtime, catalog, hideaway);
-      const used = runtime.consumables[c.id] ?? 0;
-      const count = split[container];
-      // Keep a used-up item on the Stowed tab so its use can be undone.
-      if (count <= 0 && !(container === "stowed" && used > 0)) return [];
-      const remaining = c.quantity - used;
-      const elsewhere = INVENTORY_CONTAINERS.filter(
-        ({ id }) => id !== container && split[id] > 0,
-      ).map(({ id }) => `${split[id]} ${CONTAINER_LABEL[id]}`);
-      const notes = [`${remaining}/${c.quantity} left`, ...elsewhere].join(" · ");
-      const carried = container === "stowed" || container === "hideaway";
-      return [
-        <InventoryEquipmentItem
-          key={c.id}
-          item={{ name: c.name, bulk: c.bulk, url: c.url, traits: [notes] }}
-          controls={
-            <>
-              <span className="inventory-item__qty" title={`In ${CONTAINER_LABEL[container]}`}>
-                {count}
-              </span>
-              {carried ? (
-                <>
+  const consumableRows = (
+    container: InventoryContainer,
+    group: Consumable["group"],
+  ): ReactNode[] =>
+    [...catalog]
+      .filter((c) => c.group === group)
+      .sort(compareByName)
+      .flatMap((c) => {
+        const split = consumableSplit(c, runtime, catalog, hideaway);
+        const used = runtime.consumables[c.id] ?? 0;
+        const count = split[container];
+        // Keep a used-up item on the Stowed tab so its use can be undone.
+        if (count <= 0 && !(container === "stowed" && used > 0)) return [];
+        const remaining = c.quantity - used;
+        const elsewhere = INVENTORY_CONTAINERS.filter(
+          ({ id }) => id !== container && split[id] > 0,
+        ).map(({ id }) => `${split[id]} ${CONTAINER_LABEL[id]}`);
+        const notes = [`${remaining}/${c.quantity} left`, ...elsewhere].join(" · ");
+        const carried = container === "stowed" || container === "hideaway";
+        return [
+          <InventoryEquipmentItem
+            key={c.id}
+            item={{ name: c.name, bulk: c.bulk, url: c.url, traits: [notes] }}
+            controls={
+              <>
+                <span className="inventory-item__qty" title={`In ${CONTAINER_LABEL[container]}`}>
+                  {count}
+                </span>
+                {carried ? (
+                  <>
+                    <InventoryActionButton
+                      kind="single"
+                      label="Cloud"
+                      title="Stow in Cloud Storage (Interact)"
+                      disabled={count <= 0}
+                      onClick={() => moveConsumableToCloud(c, 1)}
+                    />
+                    <InventoryActionButton
+                      kind="single"
+                      label="Use"
+                      title="Use item (Interact)"
+                      disabled={count <= 0}
+                      onClick={() => spendConsumable(c)}
+                    />
+                  </>
+                ) : null}
+                {container === "cloud" ? (
                   <InventoryActionButton
-                    kind="single"
-                    label="Cloud"
-                    title="Stow in Cloud Storage (Interact)"
-                    disabled={count <= 0}
-                    onClick={() => moveConsumableToCloud(c, 1)}
+                    kind="double"
+                    label="Get"
+                    title="Retrieve from Cloud Storage (2 Interact actions in play)"
+                    onClick={() => moveConsumableToCloud(c, -1)}
                   />
-                  <InventoryActionButton
-                    kind="single"
-                    label="Use"
-                    title="Use item (Interact)"
-                    disabled={count <= 0}
-                    onClick={() => spendConsumable(c)}
-                  />
-                </>
-              ) : null}
-              {container === "cloud" ? (
-                <InventoryActionButton
-                  kind="double"
-                  label="Get"
-                  title="Retrieve from Cloud Storage (2 Interact actions in play)"
-                  onClick={() => moveConsumableToCloud(c, -1)}
-                />
-              ) : null}
-              {container === "stowed" && used > 0 ? (
-                <button
-                  type="button"
-                  className="btn btn-icon"
-                  aria-label={`Undo using ${c.name}`}
-                  onClick={() => undoUseConsumable(c)}
-                >
-                  ↩
-                </button>
-              ) : null}
-            </>
-          }
-        />,
-      ];
-    });
+                ) : null}
+                {container === "stowed" && used > 0 ? (
+                  <button
+                    type="button"
+                    className="btn btn-icon"
+                    aria-label={`Undo using ${c.name}`}
+                    onClick={() => undoUseConsumable(c)}
+                  >
+                    ↩
+                  </button>
+                ) : null}
+              </>
+            }
+          />,
+        ];
+      });
 
-  /** Spare ammunition carried loose (loaded rounds and the chem tank sit with their weapons). */
+  /** Loose ammunition, kept in the Hideaway Limb (loaded rounds and the chem tank sit with their weapons). */
   const spareAmmoRows = (): ReactNode[] => [
     ...runtime.batteries.map((battery, i) => (
       <InventoryEquipmentItem
@@ -473,11 +542,12 @@ export function InventoryPanel({
     const adHoc = adHocItems.filter((item) => adHocItemContainer(item) === container);
     const sections: Section[] = [
       ...equipmentSections(container),
-      { id: "consumables", title: "Consumables", rows: consumableRows(container) },
+      { id: "medical", title: "Medical Items", rows: consumableRows(container, "medical") },
+      { id: "grenades", title: "Grenades", rows: consumableRows(container, "grenade") },
       {
         id: "ammunition",
         title: "Ammunition",
-        rows: container === "stowed" ? spareAmmoRows() : [],
+        rows: container === "hideaway" ? spareAmmoRows() : [],
       },
       {
         id: "ad-hoc",
@@ -514,7 +584,8 @@ export function InventoryPanel({
     stowed: "Carried in pockets and packs.",
     hideaway: (
       <>
-        {hideawayLight}/{HIDEAWAY_LIMB_CAPACITY * 10} L · counts as carried
+        {hideawayLimbUrl ? <AonLink href={hideawayLimbUrl}>Hideaway Limb</AonLink> : "Hideaway Limb"}
+        : {hideawayLight}/{HIDEAWAY_LIMB_CAPACITY * 10} L · counts as carried
       </>
     ),
     cloud: (
@@ -533,7 +604,7 @@ export function InventoryPanel({
           ? `Cloud Storage holds up to ${cloudBulkMax} Bulk.`
           : null;
       case "hideaway":
-        return addedUnits > hideawayLimbAdHocRoom(runtime)
+        return addedUnits > hideawayLimbRoomForItems(runtime)
           ? `The Hideaway Limb holds up to ${HIDEAWAY_LIMB_CAPACITY} Bulk.`
           : null;
       case "dropped":

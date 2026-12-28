@@ -30,7 +30,10 @@ const STRIKE_CLOUD_PARENT: Record<string, string> = {
   "reinforced-stock": "crossbolter-item",
 };
 
-/** Keep in sync with `SHIM_SHAM_INVENTORY` ids (avoid importing inventory — circular deps). */
+/**
+ * Keep in sync with `SHIM_SHAM_INVENTORY` ids (avoid importing inventory — circular deps).
+ * Attached items (e.g. the reinforced stock) aren't listed: they go wherever their weapon goes.
+ */
 const STOWABLE_EQUIPMENT_IDS = new Set([
   "tempweave",
   "jetpack",
@@ -42,7 +45,6 @@ const STOWABLE_EQUIPMENT_IDS = new Set([
   "breaching-gun-item",
   "bipod-breaching-gun",
   "crossbolter-item",
-  "reinforced-stock",
   "battle-ribbon-item",
   "infiltrator-tools",
   "wayfinder",

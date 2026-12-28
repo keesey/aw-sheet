@@ -23,6 +23,7 @@ export const DIRECT_PATCH_FIELDS = new Set<keyof RuntimeState>([
   "adHocItems",
   "cloudStorage",
   "weaponCarry",
+  "gearContainer",
   "notes",
   "currentHp",
   "meyelRerollUsed",

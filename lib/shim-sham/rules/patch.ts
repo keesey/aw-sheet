@@ -4,6 +4,7 @@ import type {
   CloudStorageState,
   CoverLevel,
   RuntimeState,
+  GearContainer,
   WeaponCarryState,
 } from "@/lib/types";
 import { sanitizeOptionalUrl } from "@/lib/shim-sham/url";
@@ -152,6 +153,20 @@ function parseWeaponCarry(value: unknown): Record<string, WeaponCarryState> | un
   return carry;
 }
 
+const GEAR_CONTAINERS = new Set<GearContainer>(["held", "worn", "stowed", "hideaway"]);
+
+function parseGearContainer(value: unknown): Record<string, GearContainer> | undefined {
+  if (!isRecord(value)) return undefined;
+  const placed: Record<string, GearContainer> = {};
+  for (const [key, container] of Object.entries(value)) {
+    if (typeof container !== "string" || !GEAR_CONTAINERS.has(container as GearContainer)) {
+      return undefined;
+    }
+    placed[key] = container as GearContainer;
+  }
+  return placed;
+}
+
 function parseCloudStorage(value: unknown): CloudStorageState | undefined {
   if (!isRecord(value)) return undefined;
   const equipmentRaw = value.equipmentIds;
@@ -277,6 +292,12 @@ export function parseSheetPatch(body: unknown): SheetPatch | null {
   if (body.cloudStorage !== undefined) {
     if (cloudStorage === undefined) return null;
     patch.cloudStorage = cloudStorage;
+  }
+
+  const gearContainer = parseGearContainer(body.gearContainer);
+  if (body.gearContainer !== undefined) {
+    if (gearContainer === undefined) return null;
+    patch.gearContainer = gearContainer;
   }
 
   const weaponCarry = parseWeaponCarry(body.weaponCarry);

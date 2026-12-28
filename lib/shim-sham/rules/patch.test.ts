@@ -41,6 +41,13 @@ describe("parseSheetPatch", () => {
       parseSheetPatch({ adHocItems: [{ id: "1", name: "Crate", bulk: "2", container: "pocket" }] }),
     ).toBeNull();
   });
+
+  it("accepts gear containers and rejects unknown ones", () => {
+    expect(parseSheetPatch({ gearContainer: { "cable-line": "held" } })).toEqual({
+      gearContainer: { "cable-line": "held" },
+    });
+    expect(parseSheetPatch({ gearContainer: { "cable-line": "cloud" } })).toBeNull();
+  });
 });
 
 describe("parseLocalRuntime", () => {

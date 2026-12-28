@@ -20,13 +20,16 @@ export const UPGRADE_PARENT_ITEM: Record<string, string> = {
   "reinforced-stock": "crossbolter-item",
 };
 
-type ContainerRuntime = Pick<RuntimeState, "weaponCarry" | "cloudStorage" | "consumables">;
+type ContainerRuntime = Pick<
+  RuntimeState,
+  "weaponCarry" | "cloudStorage" | "consumables" | "gearContainer"
+>;
 
 /**
  * Which container a piece of equipment is in. Cloud Storage wins; upgrades follow the
  * item they're fitted to; weapons go by carry state (drawn → held, stowed → stowed,
- * dropped → dropped); armor, augmentations and worn items (or items marked `worn`) are
- * worn; the rest is stowed.
+ * dropped → dropped); adventuring gear goes where it was last put, else its usual
+ * `container`; armor, augmentations and worn items are worn; the rest is stowed.
  */
 export function equipmentContainer(
   item: InventoryItem,
@@ -50,7 +53,11 @@ export function equipmentContainer(
     return "stowed";
   }
 
-  if (item.worn) return "worn";
+  if (item.equipmentGroup === "adventuring-gear") {
+    const placed = runtime.gearContainer?.[item.id];
+    if (placed && (placed !== "worn" || item.wearable)) return placed;
+  }
+  if (item.container) return item.container;
   switch (item.equipmentGroup) {
     case "armor":
     case "augmentation":
