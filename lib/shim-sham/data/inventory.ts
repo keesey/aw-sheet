@@ -279,12 +279,21 @@ export const HIDEAWAY_LIMB_ID = "hideaway-limb";
 /** House rule: the Hideaway Limb holds up to 1 Bulk (10 light items), which still counts as carried. */
 const HIDEAWAY_LIMB_CAPACITY_UNITS = 1;
 
-/** Consumables that go in the Hideaway Limb, in fill order. */
-const HIDEAWAY_LIMB_CONSUMABLE_IDS = ["celebrity-serum", "medpatch-tactical", "medpatch-commercial"];
+/**
+ * Consumables that go in the Hideaway Limb, in fill order. `max` caps how many of
+ * that consumable go in (the rest are carried elsewhere).
+ */
+const HIDEAWAY_LIMB_CONSUMABLES: { id: string; max?: number }[] = [
+  { id: "celebrity-serum" },
+  { id: "medpatch-advanced" },
+  { id: "hypopen-commercial", max: 1 },
+  { id: "medpatch-tactical", max: 4 },
+  { id: "medpatch-commercial" },
+];
 
 /**
  * Carried consumables held in the Hideaway Limb (consumable id → count). Fills in
- * `HIDEAWAY_LIMB_CONSUMABLE_IDS` order with as many carried items as fit.
+ * `HIDEAWAY_LIMB_CONSUMABLES` order with as many carried items as fit, up to each cap.
  */
 export function hideawayLimbContents(
   consumableCatalog: Consumable[],
@@ -294,12 +303,12 @@ export function hideawayLimbContents(
   // Work in tenths of Bulk so light items add up exactly.
   let room = Math.round(HIDEAWAY_LIMB_CAPACITY_UNITS * 10);
   const contents: Record<string, number> = {};
-  for (const id of HIDEAWAY_LIMB_CONSUMABLE_IDS) {
+  for (const { id, max } of HIDEAWAY_LIMB_CONSUMABLES) {
     const consumable = consumableCatalog.find((c) => c.id === id);
     if (!consumable) continue;
     const size = Math.round(bulkToUnits(consumable.bulk) * 10);
-    const carried = carriedConsumableCount(consumable, runtime, cloud);
-    const count = size > 0 ? Math.min(carried, Math.floor(room / size)) : carried;
+    const available = Math.min(carriedConsumableCount(consumable, runtime, cloud), max ?? Infinity);
+    const count = size > 0 ? Math.min(available, Math.floor(room / size)) : available;
     if (count <= 0) continue;
     contents[id] = count;
     room -= count * size;

@@ -17,21 +17,32 @@ import {
 import { createDefaultRuntime } from "@/lib/shim-sham/sheet/static";
 
 describe("hideaway limb", () => {
-  it("holds up to 1 Bulk of carried serums, then tactical, then commercial medpatches", () => {
+  it("holds up to 1 Bulk of carried serums, advanced medpatches, 1 hypopen, 4 tactical medpatches, then commercial medpatches", () => {
     const runtime = createDefaultRuntime(8);
     expect(
       hideawayLimbContents(SHIM_SHAM_CONSUMABLES, {
         ...runtime,
         cloudStorage: { equipmentIds: [], consumables: {} },
       }),
-    ).toEqual({ "celebrity-serum": 4, "medpatch-tactical": 6 });
+    ).toEqual({
+      "celebrity-serum": 4,
+      "medpatch-advanced": 1,
+      "hypopen-commercial": 1,
+      "medpatch-tactical": 4,
+    });
     expect(
       hideawayLimbContents(SHIM_SHAM_CONSUMABLES, {
         ...runtime,
         consumables: { ...runtime.consumables, "medpatch-tactical": 7 },
         cloudStorage: DEFAULT_CLOUD_STORAGE,
       }),
-    ).toEqual({ "celebrity-serum": 2, "medpatch-tactical": 1, "medpatch-commercial": 2 });
+    ).toEqual({
+      "celebrity-serum": 2,
+      "medpatch-advanced": 1,
+      "hypopen-commercial": 1,
+      "medpatch-tactical": 1,
+      "medpatch-commercial": 2,
+    });
   });
 });
 
