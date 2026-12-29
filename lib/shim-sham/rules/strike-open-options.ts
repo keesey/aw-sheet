@@ -5,7 +5,7 @@ export type StrikeDamageMode = "default" | "finisher";
 export type StrikesOpenOptions = {
   damageMode: StrikeDamageMode;
   weaponFilter: StrikesWeaponFilter;
-  /** Draw and Strike in one action — lists holstered/dropped weapons only. */
+  /** Draw and Strike in one action — lists stowed weapons only. */
   quickDraw?: boolean;
   /** Roll the attack twice and use the better result (Perfect Finisher). */
   fortune?: boolean;

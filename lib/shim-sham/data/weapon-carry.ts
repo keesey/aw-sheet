@@ -16,6 +16,11 @@ export function isAlwaysDrawnStrike(strikeId: string): boolean {
   return ALWAYS_DRAWN_STRIKE_IDS.has(strikeId);
 }
 
+/** Attached weapons go wherever their parent weapon goes; they aren't drawn, sheathed or dropped on their own. */
+function isAttachedStrike(strikeId: string): boolean {
+  return strikeId in CARRY_STATE_PARENT_STRIKE;
+}
+
 function carryStateKey(strikeId: string): string {
   return CARRY_STATE_PARENT_STRIKE[strikeId] ?? strikeId;
 }
@@ -43,14 +48,15 @@ export function isStrikeDrawnForAttack(
   return getWeaponCarryState(runtime, consumableCatalog, strikeId) === "drawn";
 }
 
+/** Stowed weapons can be drawn; dropped ones have to be picked up (from the Equipment panel). */
 export function canDrawWeaponStrike(
   runtime: Pick<RuntimeState, "weaponCarry" | "cloudStorage" | "consumables">,
   consumableCatalog: Consumable[],
   strikeId: string,
 ): boolean {
   if (isAlwaysDrawnStrike(strikeId)) return false;
-  const state = getWeaponCarryState(runtime, consumableCatalog, strikeId);
-  return state === "stowed" || state === "dropped";
+  if (isAttachedStrike(strikeId)) return false;
+  return getWeaponCarryState(runtime, consumableCatalog, strikeId) === "stowed";
 }
 
 export function canSheatheWeaponStrike(
@@ -59,6 +65,7 @@ export function canSheatheWeaponStrike(
   strikeId: string,
 ): boolean {
   if (isAlwaysDrawnStrike(strikeId)) return false;
+  if (isAttachedStrike(strikeId)) return false;
   return getWeaponCarryState(runtime, consumableCatalog, strikeId) === "drawn";
 }
 
@@ -68,8 +75,8 @@ export function canDropWeaponStrike(
   strikeId: string,
 ): boolean {
   if (isAlwaysDrawnStrike(strikeId)) return false;
-  const state = getWeaponCarryState(runtime, consumableCatalog, strikeId);
-  return state === "stowed" || state === "drawn";
+  if (isAttachedStrike(strikeId)) return false;
+  return getWeaponCarryState(runtime, consumableCatalog, strikeId) === "drawn";
 }
 
 export function filterDrawnWeaponStrikes(
@@ -142,12 +149,15 @@ function setCarryState(
   return { ...carry, [key]: state };
 }
 
+/** Puts a stowed or dropped weapon in hand (Draw, Quick Draw or Pick Up). */
 export function drawWeaponStrikePatch(
   runtime: RuntimeState,
   consumableCatalog: Consumable[],
   strikeId: string,
 ): Partial<RuntimeState> | null {
-  if (!canDrawWeaponStrike(runtime, consumableCatalog, strikeId)) return null;
+  if (isAlwaysDrawnStrike(strikeId) || isAttachedStrike(strikeId)) return null;
+  const state = getWeaponCarryState(runtime, consumableCatalog, strikeId);
+  if (state !== "stowed" && state !== "dropped") return null;
   const weaponCarry = setCarryState(
     normalizeWeaponCarry(runtime, consumableCatalog),
     strikeId,
