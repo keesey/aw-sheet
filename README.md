@@ -11,7 +11,7 @@ Rules reference: [Archives of Nethys (Starfinder 2e)](https://2e.aonsrd.com).
 - **Combat & exploration** — Encounter / Explore modes, panache, cover, dueling/baton parry toggles
 - **HP & Force Field** — damage/healing, temp HP (absorbs first), Raise (3×/day), +2 HP/turn regen
 - **Stats** — attributes (with condition highlighting), AC, saves, Perception, Class DC, speeds (land, fly from jetpack, climb), senses
-- **Strikes & area weapons** — level-scaling attacks, MAP, crit doubling, Deadly on crit, Zero Pistol range-increment penalties
+- **Strikes & area weapons** — level-scaling attacks, MAP, attack roll first and then damage for the result you pick (Critical Failure to Critical Success), crit doubling, Deadly on crit, Zero Pistol range-increment penalties
 - **Skills & actions** — AoN links, Stylish Combatant (+1 / +2 at 9+) and Continuous Flair (exploration at 11+), bravado actions
 - **Conditions** — AoN-accurate effects (e.g. fatigued → AC/saves only; enfeebled/clumsy/stupefied via attribute deltas)
 - **Equipment** — tabs for each container (Held, Worn, Stowed, Hideaway Limb, Cloud Storage, Dropped), consumable use tracking, ammunition with the weapons using it, ad hoc items in any container, bulk/encumbrance warnings
@@ -123,6 +123,6 @@ When Redis is not configured, include `_baseRuntime` with the client's current r
 
 - **Default runtime** — starts fresh at level 6 (full HP, unused consumables/dailies); not synced to in-game session state.
 - **Inventory editing** — worn equipment is view-only; consumable tracking and ad hoc items only.
-- **Roll engine** — no Keen Flair (19→crit on attacks) or save degree upgrades.
+- **Roll engine** — no save degree upgrades; you pick the result of a Strike yourself, including any Keen Flair crit on a 19.
 - **Offline** — web manifest for standalone install (`app/manifest.ts`); no service worker / offline cache.
 - **Data to verify** — swim speed (35′ with panache at level 6, not in progression).

@@ -9,6 +9,7 @@ export function StrikesPanel({
   finisherDice,
   damageMode,
   fortune,
+  failureDamage,
   attackDelta,
   damagePenalized,
   onClose,
@@ -18,6 +19,7 @@ export function StrikesPanel({
   finisherDice: string;
   damageMode: StrikeDamageMode;
   fortune?: boolean;
+  failureDamage?: boolean;
   attackDelta: number;
   damagePenalized: boolean;
   onClose: () => void;
@@ -29,6 +31,7 @@ export function StrikesPanel({
         finisherDice={finisherDice}
         damageMode={damageMode}
         fortune={fortune}
+        failureDamage={failureDamage}
         attackDelta={attackDelta}
         damagePenalized={damagePenalized}
         embedded

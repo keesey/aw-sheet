@@ -27,6 +27,7 @@ export function MapRollButtons({
     damage: StrikeDamageProfile;
     damageMode: StrikeDamageMode;
     fortune?: boolean;
+    failureDamage?: boolean;
   };
   rangePenalty?: number;
   endsCover?: boolean;
@@ -61,6 +62,7 @@ export function MapRollButtons({
                         damage: strikeRoll.damage,
                         damageMode: strikeRoll.damageMode,
                         fortune: strikeRoll.fortune,
+                        failureDamage: strikeRoll.failureDamage,
                       })
                   : () => openRoll(rollLabel, bonus, { endsCover })
               }

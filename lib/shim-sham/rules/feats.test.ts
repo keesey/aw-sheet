@@ -74,20 +74,13 @@ describe("level 10+ feats", () => {
 describe("Perfect Finisher roll", () => {
   it("rolls the attack twice and keeps the better d20", async () => {
     const { rollStrikeAttack } = await import("@/lib/shim-sham/rules/strike-roll");
-    const damage = {
-      weaponDice: "1d6",
-      damageType: "S",
-      flatBonus: 0,
-      preciseStrike: 0,
-      finisherDice: "4d6",
-    } as Parameters<typeof rollStrikeAttack>[4];
     for (let i = 0; i < 50; i++) {
-      const result = rollStrikeAttack("claws", "Claws", 10, 0, damage, "finisher", { fortune: true });
+      const result = rollStrikeAttack("claws", "Claws", 10, 0, "finisher", { fortune: true });
       expect(result.fortuneRolls).toHaveLength(2);
       expect(result.d20).toBe(Math.max(...result.fortuneRolls!));
       expect(result.total).toBe(result.d20 + 10);
     }
-    const plain = rollStrikeAttack("claws", "Claws", 10, 0, damage, "finisher");
+    const plain = rollStrikeAttack("claws", "Claws", 10, 0, "finisher");
     expect(plain.fortuneRolls).toBeUndefined();
   });
 });

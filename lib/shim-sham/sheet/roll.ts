@@ -1,4 +1,4 @@
-import type { StrikeRollResult } from "@/lib/shim-sham/rules/strike-roll";
+import { degreeLabel, type StrikeRollResult } from "@/lib/shim-sham/rules/strike-roll";
 
 export type DamageRollLine = {
   label: string;
@@ -7,6 +7,8 @@ export type DamageRollLine = {
   subtotal: number;
   /** When set (>1), damage was multiplied on a critical hit (rolls are shown once). */
   critMultiplier?: number;
+  /** Subtotal is half the rolls, rounded down (rolls are shown in full). */
+  halved?: boolean;
 };
 
 export type CheckRollResult = {
@@ -74,8 +76,10 @@ export function formatRollSummary(result: RollResult): string {
   }
 
   const mapSuffix = result.mapIndex > 0 ? ` (MAP ${result.mapIndex + 1})` : "";
-  const outcome =
-    result.isCrit ? ", crit" : result.isFumble ? ", fumble" : "";
+  const outcome = result.outcome ? `, ${degreeLabel(result.outcome.degree).toLowerCase()}` : "";
+  const damage = result.outcome?.damageLines.length
+    ? `, damage ${result.outcome.damageTotal}`
+    : "";
   const breakdown = formatD20Breakdown(result.d20, result.bonus);
   const fortune = result.fortuneRolls
     ? `, rolled twice: ${result.fortuneRolls.join(" & ")}`
@@ -83,7 +87,7 @@ export function formatRollSummary(result: RollResult): string {
   const attack = breakdown
     ? `attack ${result.total} (${breakdown})`
     : `attack ${result.total}`;
-  return `${result.label}${mapSuffix}: ${attack}${fortune}, damage ${result.damageTotal}${outcome}`;
+  return `${result.label}${mapSuffix}: ${attack}${fortune}${outcome}${damage}`;
 }
 
 /** Parse the first numeric bonus from strings like "+12" or "+15/+10/+5". */

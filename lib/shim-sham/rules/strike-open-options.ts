@@ -9,6 +9,8 @@ export type StrikesOpenOptions = {
   quickDraw?: boolean;
   /** Roll the attack twice and use the better result (Perfect Finisher). */
   fortune?: boolean;
+  /** Deal half the finisher's precise strike damage on a failure (Confident Finisher). */
+  failureDamage?: boolean;
 };
 
 export const DEFAULT_STRIKES_OPEN: StrikesOpenOptions = {

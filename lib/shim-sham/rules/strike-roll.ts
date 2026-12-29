@@ -2,6 +2,30 @@ import type { StrikeDamageProfile } from "@/lib/types";
 import type { StrikeDamageMode } from "@/lib/shim-sham/rules/strike-open-options";
 import { rollD20, rollDiceNotation, type DamageRollLine } from "@/lib/shim-sham/sheet/roll";
 
+export type DegreeOfSuccess =
+  | "critical-failure"
+  | "failure"
+  | "success"
+  | "critical-success";
+
+export const DEGREES_OF_SUCCESS: readonly { id: DegreeOfSuccess; label: string }[] = [
+  { id: "critical-failure", label: "Critical Failure" },
+  { id: "failure", label: "Failure" },
+  { id: "success", label: "Success" },
+  { id: "critical-success", label: "Critical Success" },
+];
+
+export function degreeLabel(degree: DegreeOfSuccess): string {
+  return DEGREES_OF_SUCCESS.find((entry) => entry.id === degree)!.label;
+}
+
+export type StrikeOutcome = {
+  degree: DegreeOfSuccess;
+  /** Empty when the Strike deals no damage. */
+  damageLines: DamageRollLine[];
+  damageTotal: number;
+};
+
 export type StrikeRollResult = {
   kind: "strike";
   strikeId: string;
@@ -13,12 +37,8 @@ export type StrikeRollResult = {
   bonus: number;
   total: number;
   damageMode: StrikeDamageMode;
-  damageLines: DamageRollLine[];
-  damageTotal: number;
-  critNote?: string;
-  critDice?: string;
-  isCrit: boolean;
-  isFumble: boolean;
+  /** Set once the degree of success is chosen and damage is rolled. */
+  outcome?: StrikeOutcome;
 };
 
 const DAMAGE_TYPE_NAMES: Record<string, string> = {
@@ -101,12 +121,25 @@ function appendDeadlyOnCrit(lines: DamageRollLine[], critDice?: string): DamageR
   ];
 }
 
+/** Confident Finisher on a failure: half the finisher's precise strike damage, of the weapon's type. */
+function buildFailureLine(damage: StrikeDamageProfile): DamageRollLine | null {
+  if (damage.preciseStrike <= 0) return null;
+  const roll = rollDiceNotation(damage.finisherDice);
+  return {
+    label: `half ${damage.finisherDice} ${formatDamageType(damage.damageType)}`,
+    rolls: roll.rolls,
+    modifier: 0,
+    halved: true,
+    subtotal: Math.floor(roll.total / 2),
+  };
+}
+
+/** First step of a Strike: the attack roll alone. Damage waits for the degree of success. */
 export function rollStrikeAttack(
   strikeId: string,
   label: string,
   bonus: number,
   mapIndex: number,
-  damage: StrikeDamageProfile,
   damageMode: StrikeDamageMode,
   options: { fortune?: boolean } = {},
 ): StrikeRollResult {
@@ -114,18 +147,6 @@ export function rollStrikeAttack(
     ? [rollD20(), rollD20()]
     : undefined;
   const d20 = fortuneRolls ? Math.max(...fortuneRolls) : rollD20();
-  const isCrit = d20 === 20;
-  const isFumble = d20 === 1;
-
-  let damageLines = [buildWeaponDamageLine(damage), ...buildExtraDamageLines(damage)];
-  const precisionLine = buildPrecisionLine(damage, damageMode);
-  if (precisionLine) damageLines.push(precisionLine);
-  if (isCrit) {
-    damageLines = applyCritMultiplier(damageLines);
-    damageLines = appendDeadlyOnCrit(damageLines, damage.critDice);
-  }
-
-  const damageTotal = damageLines.reduce((sum, line) => sum + line.subtotal, 0);
 
   return {
     kind: "strike",
@@ -137,11 +158,34 @@ export function rollStrikeAttack(
     bonus,
     total: d20 + bonus,
     damageMode,
+  };
+}
+
+/** Second step of a Strike: roll all the damage for the chosen degree of success. */
+export function rollStrikeOutcome(
+  degree: DegreeOfSuccess,
+  damage: StrikeDamageProfile,
+  damageMode: StrikeDamageMode,
+  options: { failureDamage?: boolean } = {},
+): StrikeOutcome {
+  let damageLines: DamageRollLine[] = [];
+
+  if (degree === "success" || degree === "critical-success") {
+    damageLines = [buildWeaponDamageLine(damage), ...buildExtraDamageLines(damage)];
+    const precisionLine = buildPrecisionLine(damage, damageMode);
+    if (precisionLine) damageLines.push(precisionLine);
+    if (degree === "critical-success") {
+      damageLines = applyCritMultiplier(damageLines);
+      damageLines = appendDeadlyOnCrit(damageLines, damage.critDice);
+    }
+  } else if (degree === "failure" && options.failureDamage) {
+    const failureLine = buildFailureLine(damage);
+    if (failureLine) damageLines.push(failureLine);
+  }
+
+  return {
+    degree,
     damageLines,
-    damageTotal,
-    critNote: damage.critNote,
-    critDice: damage.critDice,
-    isCrit,
-    isFumble,
+    damageTotal: damageLines.reduce((sum, line) => sum + line.subtotal, 0),
   };
 }

@@ -56,6 +56,7 @@ export function StrikesSection({
   finisherDice,
   damageMode,
   fortune,
+  failureDamage,
   attackDelta,
   damagePenalized,
   embedded = false,
@@ -65,6 +66,8 @@ export function StrikesSection({
   damageMode: StrikeDamageMode;
   /** Roll attacks twice and keep the better (Perfect Finisher). */
   fortune?: boolean;
+  /** Half precise strike damage on a failure (Confident Finisher). */
+  failureDamage?: boolean;
   attackDelta: number;
   damagePenalized: boolean;
   embedded?: boolean;
@@ -86,7 +89,13 @@ export function StrikesSection({
             values={w.mapAttacks}
             className={statModClass(attackDelta) ?? undefined}
             rangePenalty={rangePenalty}
-            strikeRoll={{ strikeId: w.id, damage: w.damageProfile, damageMode, fortune }}
+            strikeRoll={{
+              strikeId: w.id,
+              damage: w.damageProfile,
+              damageMode,
+              fortune,
+              failureDamage,
+            }}
           />
         </div>
         <div className="strike-damage-row">

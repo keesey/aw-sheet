@@ -160,6 +160,7 @@ export function ActionControl({
         damageMode: "finisher",
         weaponFilter: "finisher",
         fortune: action.id === "perfect-finisher",
+        failureDamage: action.id === "confident-finisher",
       });
       return;
     }
