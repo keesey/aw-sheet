@@ -1,8 +1,6 @@
-import type { AttributeKey, ProficiencyRank } from "@/lib/types";
+import type { AttributeKey, ProficiencyRank, SaveId } from "@/lib/types";
 import { getWornArmor } from "@/lib/shim-sham/rules/armor";
 import { proficiencyBonus, proficiencyRankAtLevel } from "@/lib/shim-sham/rules/proficiency";
-
-type SaveId = "fort" | "reflex" | "will";
 
 const SAVE_ATTRIBUTE: Record<SaveId, AttributeKey> = {
   fort: "CON",

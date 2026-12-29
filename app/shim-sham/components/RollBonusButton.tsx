@@ -1,6 +1,7 @@
 "use client";
 
 import type { CSSProperties, ReactNode } from "react";
+import type { SaveId } from "@/lib/types";
 import { useRoll } from "../context/RollContext";
 
 export function RollBonusButton({
@@ -12,7 +13,8 @@ export function RollBonusButton({
   onRoll,
   disabled = false,
   endsCover = false,
-  savingThrow = false,
+  savingThrow,
+  reducesSickened,
 }: {
   label: string;
   bonus: number;
@@ -22,8 +24,10 @@ export function RollBonusButton({
   onRoll?: () => void;
   disabled?: boolean;
   endsCover?: boolean;
-  /** Saving throw: offer Charmed Life before rolling. */
-  savingThrow?: boolean;
+  /** Saving throw: offer Charmed Life before rolling, and ask for the result after. */
+  savingThrow?: SaveId;
+  /** Saving throw: a success reduces sickened (Retch). */
+  reducesSickened?: boolean;
 }) {
   const { openRoll, openSave } = useRoll();
 
@@ -41,7 +45,7 @@ export function RollBonusButton({
         if (onRoll) {
           onRoll();
         } else if (savingThrow) {
-          openSave(label, bonus);
+          openSave({ saveId: savingThrow, label, bonus, reducesSickened });
         } else {
           openRoll(label, bonus, { endsCover });
         }

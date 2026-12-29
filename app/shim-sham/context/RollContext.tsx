@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from "react";
-import type { StrikeDamageProfile } from "@/lib/types";
+import type { RuntimeState, SaveId, StrikeDamageProfile } from "@/lib/types";
 import { rollCheck, type RollResult } from "@/lib/shim-sham/sheet/roll";
 import type { StrikeDamageMode } from "@/lib/shim-sham/rules/strike-open-options";
 import type { StrikeFinisher } from "@/lib/shim-sham/rules/targeting-finisher";
@@ -11,7 +11,8 @@ import {
   type DegreeOfSuccess,
   type StrikeRollResult,
 } from "@/lib/shim-sham/rules/strike-roll";
-import { CHARMED_LIFE_BONUS } from "@/lib/shim-sham/rules/charmed-life";
+import { resolveSaveOutcome, rollSave, saveDegreeOptions } from "@/lib/shim-sham/rules/save-roll";
+import { CHARMED_LIFE_BONUS, hasCharmedLife } from "@/lib/shim-sham/rules/charmed-life";
 import { RollResultModal } from "../components/panels/RollResultModal";
 import { CharmedLifePrompt } from "../components/panels/CharmedLifePrompt";
 
@@ -30,23 +31,24 @@ type StrikeRollRequest = {
   finisher?: StrikeFinisher;
 };
 
+type SaveRollRequest = {
+  saveId: SaveId;
+  label: string;
+  bonus: number;
+  /** Retch: a success reduces sickened. */
+  reducesSickened?: boolean;
+};
+
 type RollRequest =
-  | { type: "check"; label: string; bonus: number; endsCover?: boolean; charmedLife?: boolean }
+  | { type: "check"; label: string; bonus: number; endsCover?: boolean }
+  | ({ type: "save"; charmedLife?: boolean; meyelReroll?: boolean } & SaveRollRequest)
   | ({ type: "strike" } & StrikeRollRequest);
 
 type RollContextValue = {
   openRoll: (label: string, bonus: number, options?: { endsCover?: boolean }) => void;
   /** Saving throw: offers Charmed Life first when Shim Sham has it. */
-  openSave: (label: string, bonus: number) => void;
+  openSave: (request: SaveRollRequest) => void;
   openStrikeRoll: (request: StrikeRollRequest) => void;
-};
-
-export type CharmedLifeOptions = {
-  /** Shim Sham has the Charmed Life feat at the current level. */
-  available: boolean;
-  /** Panache only matters in an encounter. */
-  inEncounter: boolean;
-  onGainPanache: () => void;
 };
 
 const RollContext = createContext<RollContextValue | null>(null);
@@ -55,7 +57,13 @@ function executeRoll(request: RollRequest): RollResult {
   if (request.type === "check") {
     return rollCheck(request.label, request.bonus, {
       endsCover: request.endsCover,
+    });
+  }
+  if (request.type === "save") {
+    return rollSave(request.saveId, request.label, request.bonus, {
       charmedLife: request.charmedLife,
+      reducesSickened: request.reducesSickened,
+      meyelReroll: request.meyelReroll,
     });
   }
   return rollStrikeAttack(
@@ -72,18 +80,19 @@ export function RollProvider({
   children,
   onRollResult,
   onStrikeAttack,
-  charmedLife,
+  runtime,
 }: {
   children: ReactNode;
-  /** A finished roll. Strikes finish when their result is chosen, or when closed without one. */
+  /** A finished roll. Strikes and saves finish when their result is chosen, or when closed without one. */
   onRollResult?: (result: RollResult) => void;
   /** A Strike's attack was rolled (once per Strike, not on rerolls). */
   onStrikeAttack?: (attack: StrikeRollResult) => void;
-  charmedLife?: CharmedLifeOptions;
+  /** Current state, for what a save can result in and what the result does. */
+  runtime: RuntimeState;
 }) {
   const requestRef = useRef<RollRequest | null>(null);
   const [result, setResult] = useState<RollResult | null>(null);
-  const [pendingSave, setPendingSave] = useState<{ label: string; bonus: number } | null>(null);
+  const [pendingSave, setPendingSave] = useState<SaveRollRequest | null>(null);
 
   const storeRequest = useCallback(
     (request: RollRequest) => {
@@ -91,7 +100,7 @@ export function RollProvider({
       const next = executeRoll(request);
       setResult(next);
       if (next.kind === "strike") onStrikeAttack?.(next);
-      else onRollResult?.(next);
+      else if (next.kind === "check") onRollResult?.(next);
     },
     [onRollResult, onStrikeAttack],
   );
@@ -104,14 +113,14 @@ export function RollProvider({
   );
 
   const openSave = useCallback(
-    (label: string, bonus: number) => {
-      if (charmedLife?.available) {
-        setPendingSave({ label, bonus });
+    (request: SaveRollRequest) => {
+      if (hasCharmedLife(runtime.level)) {
+        setPendingSave(request);
         return;
       }
-      storeRequest({ type: "check", label, bonus });
+      storeRequest({ type: "save", ...request });
     },
-    [charmedLife?.available, storeRequest],
+    [runtime.level, storeRequest],
   );
 
   const resolvePendingSave = useCallback(
@@ -119,8 +128,8 @@ export function RollProvider({
       if (!pendingSave) return;
       setPendingSave(null);
       storeRequest({
-        type: "check",
-        label: pendingSave.label,
+        type: "save",
+        ...pendingSave,
         bonus: pendingSave.bonus + (useCharmedLife ? CHARMED_LIFE_BONUS : 0),
         charmedLife: useCharmedLife,
       });
@@ -136,7 +145,7 @@ export function RollProvider({
   );
 
   const closeRoll = useCallback(() => {
-    if (result?.kind === "strike" && !result.outcome) onRollResult?.(result);
+    if (result && result.kind !== "check" && !result.outcome) onRollResult?.(result);
     requestRef.current = null;
     setResult(null);
   }, [onRollResult, result]);
@@ -144,6 +153,19 @@ export function RollProvider({
   const chooseDegree = useCallback(
     (degree: DegreeOfSuccess) => {
       const request = requestRef.current;
+      if (result?.kind === "save") {
+        if (result.outcome) return;
+        const next = { ...result, outcome: resolveSaveOutcome(result, degree, runtime) };
+        onRollResult?.(next);
+        if (next.outcome.rerolls && request?.type === "save") {
+          const rerollRequest: RollRequest = { ...request, meyelReroll: true };
+          requestRef.current = rerollRequest;
+          setResult(executeRoll(rerollRequest));
+        } else {
+          setResult(next);
+        }
+        return;
+      }
       if (request?.type !== "strike" || result?.kind !== "strike" || result.outcome) return;
       const next: StrikeRollResult = {
         ...result,
@@ -155,7 +177,7 @@ export function RollProvider({
       setResult(next);
       onRollResult?.(next);
     },
-    [onRollResult, result],
+    [onRollResult, result, runtime],
   );
 
   const reroll = useCallback(() => {
@@ -180,13 +202,8 @@ export function RollProvider({
           onClose={closeRoll}
           onReroll={reroll}
           onChooseDegree={chooseDegree}
-          onGainPanache={
-            result.kind === "check" && result.charmedLife && charmedLife?.inEncounter
-              ? () => {
-                  charmedLife.onGainPanache();
-                  closeRoll();
-                }
-              : undefined
+          degreeOptions={
+            result.kind === "save" ? saveDegreeOptions(result.saveId, runtime.level) : undefined
           }
         />
       ) : null}

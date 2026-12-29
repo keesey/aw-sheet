@@ -1,4 +1,5 @@
 import { degreeLabel, type StrikeRollResult } from "@/lib/shim-sham/rules/strike-roll";
+import type { SaveRollResult } from "@/lib/shim-sham/rules/save-roll";
 import { finisherLabel } from "@/lib/shim-sham/rules/targeting-finisher";
 
 export type DamageRollLine = {
@@ -22,11 +23,9 @@ export type CheckRollResult = {
   total: number;
   /** Take Cover ends when using an attack action. */
   endsCover?: boolean;
-  /** Saving throw rolled with Charmed Life (bonus already includes its +2). */
-  charmedLife?: boolean;
 };
 
-export type RollResult = CheckRollResult | StrikeRollResult;
+export type RollResult = CheckRollResult | SaveRollResult | StrikeRollResult;
 
 function rollD(sides: number): number {
   return Math.floor(Math.random() * sides) + 1;
@@ -50,7 +49,7 @@ export function rollDiceNotation(notation: string): { rolls: number[]; total: nu
 export function rollCheck(
   label: string,
   bonus: number,
-  options?: { endsCover?: boolean; charmedLife?: boolean },
+  options?: { endsCover?: boolean },
 ): CheckRollResult {
   const d20 = rollD20();
   return {
@@ -60,7 +59,6 @@ export function rollCheck(
     bonus,
     total: d20 + bonus,
     endsCover: options?.endsCover,
-    ...(options?.charmedLife ? { charmedLife: true } : {}),
   };
 }
 
@@ -78,10 +76,19 @@ function formatDamageSummary(lines: DamageRollLine[], total: number): string {
 
 /** One-line summary for session notes. */
 export function formatRollSummary(result: RollResult): string {
-  if (result.kind === "check") {
-    const label = result.charmedLife ? `${result.label} (Charmed Life)` : result.label;
+  if (result.kind !== "strike") {
+    const isSave = result.kind === "save";
+    const tags = isSave
+      ? [
+          ...(result.charmedLife ? ["Charmed Life"] : []),
+          ...(result.meyelReroll ? ["Meyel's reroll"] : []),
+        ]
+      : [];
+    const label = tags.length > 0 ? `${result.label} (${tags.join(", ")})` : result.label;
     const breakdown = formatD20Breakdown(result.d20, result.bonus);
-    return breakdown ? `${label}: ${result.total} (${breakdown})` : `${label}: ${result.total}`;
+    const roll = breakdown ? `${label}: ${result.total} (${breakdown})` : `${label}: ${result.total}`;
+    if (!isSave || !result.outcome) return roll;
+    return [`${roll}, ${degreeLabel(result.outcome.degree).toLowerCase()}`, ...result.outcome.effects].join("; ");
   }
 
   const mapSuffix = result.mapIndex > 0 ? ` (MAP ${result.mapIndex + 1})` : "";
