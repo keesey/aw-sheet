@@ -42,6 +42,8 @@ export type StrikeDamageProfile = {
   critDice?: string;
   /** Critical specialization effect, if Shim Sham gets it with this weapon. */
   critSpecialization?: string;
+  /** Critical hit effects of installed upgrades, e.g. "1d10 persistent fire". */
+  upgradeCritNotes?: string[];
 };
 
 export type ProficiencyRank = "U" | "T" | "E" | "M" | "L";

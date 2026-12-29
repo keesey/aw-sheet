@@ -424,6 +424,7 @@ export function buildWeaponStrikes(
     const critSpecialization = hasCriticalSpecialization(rank)
       ? criticalSpecializationEffect(strike.weaponGroup, strike.tracking)
       : undefined;
+    const upgradeCritNotes = strike.upgrades?.map((upgrade) => upgrade.critNote);
     return {
     id: strike.id,
     name: strike.name,
@@ -432,10 +433,11 @@ export function buildWeaponStrikes(
     damageProfile: {
       ...buildDamageProfile(strike, snapshot, rank, strike.ranged ? 0 : strDamageDelta),
       critSpecialization,
+      upgradeCritNotes,
     },
     critNote: strike.critNote,
     critSpecialization,
-    upgradeCritNotes: strike.upgrades?.map((upgrade) => upgrade.critNote),
+    upgradeCritNotes,
     traits: [...strike.traits],
     url: strike.url,
     weaponUrl: strike.weaponUrl,

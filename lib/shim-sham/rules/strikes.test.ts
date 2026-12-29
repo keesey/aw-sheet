@@ -150,7 +150,8 @@ describe("Strike in two steps", () => {
     expect(formatRollSummary({ ...attack, outcome: crit })).toBe(
       `Rapier: attack 32 (12 + 20), critical success, damage ${crit.damageTotal} ` +
         `(${weapon} piercing + ${fire} fire + ${electricity} electricity + ${precision} precision + ${deadly} deadly)` +
-        "; critical specialization: off-guard until your next turn",
+        "; critical specialization: off-guard until your next turn" +
+        "; upgrade critical effects: 1d10 persistent fire, equal electricity damage to up to 2 other creatures within 10 ft. of target",
     );
 
     const half = rollStrikeOutcome("failure", rapier, "finisher", { failureDamage: true });
@@ -186,6 +187,18 @@ describe("Strike in two steps", () => {
     }
   });
 
+  it("gives installed upgrades' critical effects only on a critical success", () => {
+    for (const { damageProfile, upgradeCritNotes } of strikes) {
+      const notes = (degree: Parameters<typeof rollStrikeOutcome>[0]) =>
+        rollStrikeOutcome(degree, damageProfile, "default").upgradeCritNotes;
+      expect(notes("critical-success")).toEqual(upgradeCritNotes);
+      expect(notes("success")).toBeUndefined();
+      expect(notes("failure")).toBeUndefined();
+      expect(notes("critical-failure")).toBeUndefined();
+    }
+    expect(rollStrikeOutcome("critical-success", rapier, "default").upgradeCritNotes).toHaveLength(2);
+  });
+
   it("has no critical specialization before Weapon Expertise at level 5", () => {
     for (const { damageProfile } of buildWeaponStrikes(requireLevelSnapshot(4))) {
       const crit = rollStrikeOutcome("critical-success", damageProfile, "default");
@@ -209,7 +222,7 @@ describe("Strike in two steps", () => {
     const log = formatRollSummary({ ...attack, outcome: crit });
     expect(log).toMatch(/^Targeting Finisher \(Head\) — Rapier: attack /);
     expect(log).toMatch(
-      /; critical specialization: off-guard until your next turn; target: stupefied 2 until the end of your next turn, and stupefied 1 for 1 minute$/,
+      /; critical specialization: off-guard until your next turn; upgrade critical effects: 1d10 persistent fire, equal electricity damage to up to 2 other creatures within 10 ft\. of target; target: stupefied 2 until the end of your next turn, and stupefied 1 for 1 minute$/,
     );
   });
 });

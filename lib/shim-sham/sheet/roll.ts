@@ -106,11 +106,14 @@ export function formatRollSummary(result: RollResult): string {
   const critSpecialization = result.outcome?.critSpecialization
     ? `; critical specialization: ${result.outcome.critSpecialization}`
     : "";
+  const upgradeCritNotes = result.outcome?.upgradeCritNotes?.length
+    ? `; upgrade critical effects: ${result.outcome.upgradeCritNotes.join(", ")}`
+    : "";
   const finisherEffect = result.outcome?.finisherEffect
     ? `; target: ${result.outcome.finisherEffect}`
     : "";
   const finisher = result.finisher ? `${finisherLabel(result.finisher)} — ` : "";
-  return `${finisher}${result.label}${mapSuffix}: ${attack}${fortune}${outcome}${damage}${critSpecialization}${finisherEffect}`;
+  return `${finisher}${result.label}${mapSuffix}: ${attack}${fortune}${outcome}${damage}${critSpecialization}${upgradeCritNotes}${finisherEffect}`;
 }
 
 /** Parse the first numeric bonus from strings like "+12" or "+15/+10/+5". */

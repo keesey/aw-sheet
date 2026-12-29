@@ -188,6 +188,14 @@ function StrikeDamage({
           <div>{outcome.critSpecialization}</div>
         </>
       ) : null}
+      {outcome.upgradeCritNotes?.length ? (
+        <>
+          <div className="roll-result__section-label">Upgrade Critical Effects</div>
+          {outcome.upgradeCritNotes.map((note) => (
+            <div key={note}>{note}</div>
+          ))}
+        </>
+      ) : null}
       {finisher && outcome.finisherEffect ? (
         <>
           <div className="roll-result__section-label">{finisherLabel(finisher)}</div>

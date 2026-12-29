@@ -28,6 +28,8 @@ export type StrikeOutcome = {
   damageTotal: number;
   /** Critical specialization effect, on a critical success with a weapon that has one. */
   critSpecialization?: string;
+  /** Critical hit effects of installed upgrades, on a critical success. */
+  upgradeCritNotes?: string[];
   /** Targeting Finisher's effect on the chosen body part, on a success or critical success. */
   finisherEffect?: string;
 };
@@ -209,6 +211,9 @@ export function rollStrikeOutcome(
     damageTotal: damageLines.reduce((sum, line) => sum + line.subtotal, 0),
     ...(degree === "critical-success" && damage.critSpecialization
       ? { critSpecialization: damage.critSpecialization }
+      : {}),
+    ...(degree === "critical-success" && damage.upgradeCritNotes?.length
+      ? { upgradeCritNotes: damage.upgradeCritNotes }
       : {}),
     ...(finisherEffect ? { finisherEffect } : {}),
   };
