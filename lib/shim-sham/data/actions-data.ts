@@ -8,11 +8,13 @@ import {
   CHAT_HELP_LEVEL,
   MOBILE_FINISHER_LEVEL,
   PERFECT_FINISHER_LEVEL,
+  REMIX_WORLDS_RHYTHM_LEVEL,
   TARGETING_FINISHER_LEVEL,
   TUMBLING_TEAMWORK_LEVEL,
   TUMBLING_THEFT_LEVEL,
   TUMBLING_THEFT_STEAL_BONUS,
 } from "@/lib/shim-sham/rules/feats";
+import { REMIX_SPELL_RANK } from "@/lib/shim-sham/rules/innate-spells";
 
 /** Level at which Shim Sham gains Kip Up; Stand is hidden from this level on. */
 export const KIP_UP_MIN_LEVEL = 7;
@@ -32,6 +34,8 @@ export type ShimShamActionContext = {
   fortBonus: string;
   perceptionBonus: string;
   stylishBonus: string;
+  /** DC of innate spells, including condition penalties. */
+  innateSpellDc: number;
 };
 
 export function buildShimShamActions(ctx: ShimShamActionContext): CharacterAction[] {
@@ -45,6 +49,7 @@ export function buildShimShamActions(ctx: ShimShamActionContext): CharacterActio
     fortBonus,
     perceptionBonus,
     stylishBonus,
+    innateSpellDc,
   } = ctx;
   const pilotingBonus = skillBonus("Piloting");
   const aerobaticsMastery = level >= AEROBATICS_MASTERY_LEVEL;
@@ -233,6 +238,33 @@ export function buildShimShamActions(ctx: ShimShamActionContext): CharacterActio
           traits: ["Concentrate"],
           url: `${AON}/actions/22-dismiss`,
           control: "jetpack",
+        },
+        {
+          id: "cast-haste",
+          name: "Cast — Haste",
+          cost: "double",
+          description: actionDescription("cast-haste"),
+          traits: ["Concentrate", "Manipulate"],
+          url: `${AON}/feats/338-remix-worlds-rhythm`,
+          spell: { name: "haste", url: `${AON}/spells/136-haste`, rank: REMIX_SPELL_RANK },
+          control: "haste",
+          minLevel: REMIX_WORLDS_RHYTHM_LEVEL,
+        },
+        {
+          id: "cast-slow",
+          name: "Cast — Slow",
+          cost: "double",
+          description: actionDescription("cast-slow"),
+          traits: ["Concentrate", "Manipulate"],
+          url: `${AON}/feats/338-remix-worlds-rhythm`,
+          spell: {
+            name: "slow",
+            url: `${AON}/spells/274-slow`,
+            rank: REMIX_SPELL_RANK,
+            save: `DC ${innateSpellDc} Fort`,
+          },
+          control: "slow",
+          minLevel: REMIX_WORLDS_RHYTHM_LEVEL,
         },
         {
           id: "area-fire-grenade",

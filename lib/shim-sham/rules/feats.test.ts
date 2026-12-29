@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { applySheetPatch } from "@/lib/shim-sham/rules/apply-sheet-patch";
 import { featLevel } from "@/lib/shim-sham/rules/feats";
+import { validatePatchBody } from "@/lib/shim-sham/rules/patch-security";
 import { buildCharacterSheet, createDefaultRuntime } from "@/lib/shim-sham/sheet/static";
 
 function sheetAt(level: number) {
@@ -22,6 +24,8 @@ describe("level 10+ feats", () => {
     ["targeting-finisher", 10],
     ["mobile-finisher", 12],
     ["chat-help", 12],
+    ["cast-haste", 13],
+    ["cast-slow", 13],
     ["perfect-finisher", 14],
   ])("adds %s at level %i", (id, level) => {
     expect(actionIds(level - 1)).not.toContain(id);
@@ -63,11 +67,31 @@ describe("level 10+ feats", () => {
     expect(action.statusBonus).toBe(2);
   });
 
-  it("adds the Claws strike at level 13", () => {
-    expect(sheetAt(12).weapons.map((w) => w.id)).not.toContain("claws");
-    const claws = sheetAt(13).weapons.find((w) => w.id === "claws")!;
-    expect(claws.traits).toEqual(["Brawling", "Agile", "Finesse", "Pahtra", "Unarmed"]);
-    expect(claws.damage).toContain("S");
+  it("replaces Predatory (Claws) with haste and slow at level 13", () => {
+    expect(sheetAt(13).weapons.map((w) => w.id)).not.toContain("claws");
+    const slowAt = (level: number) => sheetAt(level).actions.find((a) => a.id === "cast-slow")!;
+    expect(slowAt(13).spell).toMatchObject({ rank: 3, save: "DC 31 Fort" });
+    expect(slowAt(15).spell?.save).toBe("DC 34 Fort");
+  });
+
+  it("lowers the slow DC for stupefied and frightened", () => {
+    const runtime = {
+      ...createDefaultRuntime(13),
+      conditions: [
+        { id: "frightened", value: 1 },
+        { id: "stupefied", value: 2 },
+      ],
+    };
+    const slow = buildCharacterSheet(runtime).static.actions.find((a) => a.id === "cast-slow")!;
+    expect(slow.spell?.save).toBe("DC 28 Fort");
+  });
+
+  it("allows each spell once per day until a rest", () => {
+    const cast = applySheetPatch(createDefaultRuntime(13), { hasteUsed: true });
+    expect(cast).toMatchObject({ hasteUsed: true, slowUsed: false });
+    expect(validatePatchBody({ hasteUsed: false })).toMatch(/hasteUsed/);
+    expect(applySheetPatch(cast, { panache: true }).hasteUsed).toBe(true);
+    expect(applySheetPatch(cast, { action: "rest" }).hasteUsed).toBe(false);
   });
 });
 
@@ -75,12 +99,12 @@ describe("Perfect Finisher roll", () => {
   it("rolls the attack twice and keeps the better d20", async () => {
     const { rollStrikeAttack } = await import("@/lib/shim-sham/rules/strike-roll");
     for (let i = 0; i < 50; i++) {
-      const result = rollStrikeAttack("claws", "Claws", 10, 0, "finisher", { fortune: true });
+      const result = rollStrikeAttack("jaws", "Jaws", 10, 0, "finisher", { fortune: true });
       expect(result.fortuneRolls).toHaveLength(2);
       expect(result.d20).toBe(Math.max(...result.fortuneRolls!));
       expect(result.total).toBe(result.d20 + 10);
     }
-    const plain = rollStrikeAttack("claws", "Claws", 10, 0, "finisher");
+    const plain = rollStrikeAttack("jaws", "Jaws", 10, 0, "finisher");
     expect(plain.fortuneRolls).toBeUndefined();
   });
 });

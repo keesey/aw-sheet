@@ -164,7 +164,7 @@ export const PROGRESSION: LevelProgression[] = [
     preciseStrike: 5,
     finisherDice: "5d6",
     feats: [
-      feat("Predatory (Claws)", `${AON}/feats/331-predatory`),
+      feat("Remix World's Rhythm", `${AON}/feats/338-remix-worlds-rhythm`),
       classFeature("Assured Evasion", SWASHBUCKLER),
       classFeature("Light Armor Expertise", SWASHBUCKLER),
       classFeature("Precise Strike 5", SWASHBUCKLER),

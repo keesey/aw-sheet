@@ -87,13 +87,15 @@ export type CharacterAction = {
   /** Omit from the sheet at this character level and above (e.g. superseded by a feat). */
   maxLevel?: number;
   /** A spell the action creates, shown with the rank it takes effect at. */
-  spell?: { name: string; url: string; rank: number };
+  spell?: { name: string; url: string; rank: number; /** e.g. "DC 31 Fort". */ save?: string };
   /** Listed in its own section (Piloting or Battle Station) instead of the main action list. */
   actionGroup?: "piloting" | "battle-station";
   /** Right-side control on the compact action row. */
   control?:
     | "accelerate"
     | "meyel-reroll"
+    | "haste"
+    | "slow"
     | "jetpack"
     | "force-field"
     | "dueling-parry"
@@ -210,6 +212,9 @@ export type RuntimeState = {
   /** True from Activate until Deactivate; independent of current temp HP. */
   forceFieldActive: boolean;
   meyelRerollUsed: boolean;
+  /** Daily innate spells from Remix World's Rhythm. */
+  hasteUsed: boolean;
+  slowUsed: boolean;
   preparedToAid: boolean;
   delayed: boolean;
   /** Consumables used, by id (counted against the starting quantity). */

@@ -12,6 +12,7 @@ import type { SheetPatch } from "@/lib/shim-sham/rules/patch";
 import {
   pickCompanionPatchFields,
   pickDirectPatchFields,
+  REST_ONLY_RESET_FIELDS,
 } from "@/lib/shim-sham/rules/patch-security";
 import { applyEncounterOffReset } from "@/lib/shim-sham/rules/runtime-reset";
 import type { RuntimeState } from "@/lib/types";
@@ -65,6 +66,8 @@ export function applySheetPatch(previous: RuntimeState, body: SheetPatch): Runti
       forceFieldHp: 0,
       forceFieldActive: false,
       meyelRerollUsed: false,
+      hasteUsed: false,
+      slowUsed: false,
       panache: false,
       accelerate: false,
       jetpack: false,
@@ -179,8 +182,10 @@ export function applySheetPatch(previous: RuntimeState, body: SheetPatch): Runti
 
   runtime = applyEncounterOffReset(runtime);
 
-  if (previous.meyelRerollUsed && body.action !== "rest") {
-    runtime.meyelRerollUsed = true;
+  if (body.action !== "rest") {
+    for (const field of REST_ONLY_RESET_FIELDS) {
+      if (previous[field]) runtime[field] = true;
+    }
   }
 
   runtime = normalizeRuntimeState(runtime);

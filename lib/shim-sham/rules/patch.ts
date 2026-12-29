@@ -273,6 +273,12 @@ export function parseSheetPatch(body: unknown): SheetPatch | null {
   const meyelRerollUsed = parseBoolean(body.meyelRerollUsed);
   if (meyelRerollUsed !== undefined) patch.meyelRerollUsed = meyelRerollUsed;
 
+  const hasteUsed = parseBoolean(body.hasteUsed);
+  if (hasteUsed !== undefined) patch.hasteUsed = hasteUsed;
+
+  const slowUsed = parseBoolean(body.slowUsed);
+  if (slowUsed !== undefined) patch.slowUsed = slowUsed;
+
   const conditions = parseConditions(body.conditions);
   if (conditions !== undefined) patch.conditions = conditions;
 

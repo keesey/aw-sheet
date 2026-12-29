@@ -12,6 +12,10 @@ const ACTION_DESCRIPTIONS: Record<string, string> = {
   "exemplary-finisher": "Step as a free action immediately after a finisher.",
   "meyel-reroll":
     "The first time each day that you critically fail a saving throw, reroll it as a free action.",
+  "cast-haste":
+    "Once per day, a creature within 30 feet is quickened for 1 minute; it can use the extra action each round only to Strike or Stride.",
+  "cast-slow":
+    "Once per day, a creature within 30 feet attempts a Fortitude save: slowed 1 for 1 round on a success, slowed 1 for 1 minute on a failure, or slowed 2 for 1 minute on a critical failure.",
   "opportune-riposte":
     "When an enemy within reach critically fails a Strike against you, Strike them or attempt to Disarm them.",
   "charmed-life":

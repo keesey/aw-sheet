@@ -231,6 +231,28 @@ export function ActionControl({
           }}
         />
       );
+    case "haste":
+      return (
+        <ActionToggle
+          label="Haste cast today"
+          checked={runtime.hasteUsed}
+          disabled={disabled || runtime.hasteUsed}
+          onChange={(checked) => {
+            if (checked) void save({ hasteUsed: true });
+          }}
+        />
+      );
+    case "slow":
+      return (
+        <ActionToggle
+          label="Slow cast today"
+          checked={runtime.slowUsed}
+          disabled={disabled || runtime.slowUsed}
+          onChange={(checked) => {
+            if (checked) void save({ slowUsed: true });
+          }}
+        />
+      );
     case "jetpack":
       return (
         <ActionToggle

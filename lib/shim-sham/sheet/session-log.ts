@@ -131,6 +131,13 @@ export function sessionLogLineForSave(
     return "Reroll Save — Meyel's Chosen Pahtra";
   }
 
+  if (body.hasteUsed === true && !runtime.hasteUsed) {
+    return "Cast haste";
+  }
+  if (body.slowUsed === true && !runtime.slowUsed) {
+    return "Cast slow";
+  }
+
   if (body.preparedToAid === true && !runtime.preparedToAid) {
     return "Prepare to Aid";
   }

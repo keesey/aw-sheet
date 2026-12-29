@@ -19,6 +19,7 @@ import {
 } from "@/lib/shim-sham/data/cloud-storage";
 import { normalizeWeaponCarry } from "@/lib/shim-sham/data/weapon-carry";
 import { getWornArmor } from "@/lib/shim-sham/rules/armor";
+import { innateSpellDc } from "@/lib/shim-sham/rules/innate-spells";
 import { perception } from "@/lib/shim-sham/rules/perception";
 import {
   attackDeltaForStrike,
@@ -101,6 +102,8 @@ export function createDefaultRuntime(level = 1): RuntimeState {
     forceFieldUsesUsed: 0,
     forceFieldActive: false,
     meyelRerollUsed: false,
+    hasteUsed: false,
+    slowUsed: false,
     preparedToAid: false,
     delayed: false,
     consumables: {
@@ -159,6 +162,8 @@ export function normalizeRuntimeState(runtime: RuntimeState): RuntimeState {
     cover: runtime.cover ?? "none",
     preparedToAid: runtime.preparedToAid ?? false,
     delayed: runtime.delayed ?? false,
+    hasteUsed: runtime.hasteUsed ?? false,
+    slowUsed: runtime.slowUsed ?? false,
     forceFieldActive,
     forceFieldHp,
     ...normalizeProjectileAmmo(runtime),
@@ -227,6 +232,9 @@ export function buildCharacterSheet(runtime: RuntimeState): CharacterSheet {
     fortBonus,
     perceptionBonus,
     stylishBonus,
+    // Penalties to all checks and DCs apply to the spell DC just as to class DC.
+    innateSpellDc:
+      innateSpellDc(effectiveLevel.attributes.CHA, effectiveLevel.level) + effects.classDc,
   });
 
   const { feats: _feats, preciseStrike: _preciseStrike, ...levelForClient } = level;

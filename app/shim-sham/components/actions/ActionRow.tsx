@@ -184,6 +184,8 @@ function isActionHidden(
   if (action.id === "retch" && !getActiveCondition(conditions, "sickened")) return true;
   if (PANACHE_ACTION_IDS.has(action.id) && !panache) return true;
   if (action.id === "meyel-reroll" && meyelRerollUsed) return true;
+  if (action.id === "cast-haste" && runtime?.hasteUsed) return true;
+  if (action.id === "cast-slow" && runtime?.slowUsed) return true;
   if (
     action.id === "reload" &&
     (!runtime || !canReloadAnyProjectileMagazine(runtime))
@@ -329,6 +331,7 @@ export function ActionRow({
           <em>{action.spell.name}</em>
         </AonLink>{" "}
         rank {action.spell.rank}
+        {action.spell.save ? ` · ${action.spell.save}` : null}
       </span>
     ) : null;
     const aside =

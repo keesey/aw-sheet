@@ -28,7 +28,12 @@ export const DIRECT_PATCH_FIELDS = new Set<keyof RuntimeState>([
   "notes",
   "currentHp",
   "meyelRerollUsed",
+  "hasteUsed",
+  "slowUsed",
 ]);
+
+/** Once-per-day uses: the client may mark them used, but only a rest clears them. */
+export const REST_ONLY_RESET_FIELDS = ["meyelRerollUsed", "hasteUsed", "slowUsed"] as const;
 
 /** Fields only mutated by named server actions, never accepted from the client. */
 const SERVER_OWNED_FIELDS = new Set<keyof RuntimeState>([
@@ -66,8 +71,10 @@ function patchKeys(body: SheetPatch): string[] {
 }
 
 export function validatePatchBody(body: SheetPatch): string | null {
-  if (body.meyelRerollUsed === false) {
-    return "meyelRerollUsed cannot be cleared except via rest";
+  for (const field of REST_ONLY_RESET_FIELDS) {
+    if (body[field] === false) {
+      return `${field} cannot be cleared except via rest`;
+    }
   }
 
   for (const key of patchKeys(body)) {
@@ -109,7 +116,7 @@ function pickFields(
   for (const key of DIRECT_PATCH_FIELDS) {
     if (skipActionInputs && ACTION_INPUT_ONLY.has(key)) continue;
     if (patch[key] === undefined) continue;
-    if (key === "meyelRerollUsed" && patch.meyelRerollUsed !== true) continue;
+    if (REST_ONLY_RESET_FIELDS.some((field) => field === key) && patch[key] !== true) continue;
     result[key] = patch[key] as never;
   }
   return result;

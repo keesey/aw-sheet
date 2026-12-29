@@ -25,8 +25,8 @@ export const INCREDIBLE_SCOUT_LEVEL = featLevel("Incredible Scout");
 /** @see https://2e.aonprd.com/Feats.aspx?ID=6170 */
 export const MOBILE_FINISHER_LEVEL = featLevel("Mobile Finisher");
 
-/** @see https://2e.aonsrd.com/feats/331-predatory */
-export const PREDATORY_CLAWS_LEVEL = featLevel("Predatory (Claws)");
+/** @see https://2e.aonsrd.com/feats/338-remix-worlds-rhythm */
+export const REMIX_WORLDS_RHYTHM_LEVEL = featLevel("Remix World's Rhythm");
 
 /** @see https://2e.aonsrd.com/feats/2673-chat-help */
 export const CHAT_HELP_LEVEL = featLevel("Chat, Help!");
