@@ -262,6 +262,7 @@ export function buildCharacterSheet(runtime: RuntimeState): CharacterSheet {
         url: armor.url,
       },
       skills: allSkills.filter((skill) => skill.proficiency !== "U"),
+      athleticsBonus: skillBonusByName(allSkills, "Athletics"),
       weapons,
       actions: allActions.filter((action) => {
         if (level.level < (action.minLevel ?? 1)) return false;

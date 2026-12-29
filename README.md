@@ -36,7 +36,7 @@ Copy `.env.example` to `.env.local` and set Upstash Redis vars for server-side p
 
 Without Redis configured, the API still computes state changes but only the client persists them — `localStorage` key `shim-sham-runtime`, with a yellow banner: *"Vercel Redis not configured — saving to this browser only."*
 
-Default runtime starts at **level 6**, full HP, fresh consumables/dailies (`createDefaultRuntime` in `lib/shim-sham/sheet/static.ts`).
+Default runtime starts at **level 1**, full HP, fresh consumables/dailies (`createDefaultRuntime` in `lib/shim-sham/sheet/static.ts`).
 
 ## Deployment
 
@@ -121,7 +121,7 @@ When Redis is not configured, include `_baseRuntime` with the client's current r
 
 ## Known gaps
 
-- **Default runtime** — starts fresh at level 6 (full HP, unused consumables/dailies); not synced to in-game session state.
+- **Default runtime** — starts fresh at level 1 (full HP, unused consumables/dailies); not synced to in-game session state.
 - **Inventory editing** — worn equipment is view-only; consumable tracking and ad hoc items only.
 - **Roll engine** — no save degree upgrades; you pick the result of a Strike yourself, including any Keen Flair crit on a 19.
 - **Offline** — web manifest for standalone install (`app/manifest.ts`); no service worker / offline cache.
