@@ -25,6 +25,8 @@ type StrikeRollRequest = {
   fortune?: boolean;
   /** Deal half the finisher's precise strike damage on a failure. */
   failureDamage?: boolean;
+  /** Name of the finisher the Strike is part of. */
+  finisher?: string;
 };
 
 type RollRequest =
@@ -61,7 +63,7 @@ function executeRoll(request: RollRequest): RollResult {
     request.bonus,
     request.mapIndex,
     request.damageMode,
-    { fortune: request.fortune },
+    { fortune: request.fortune, finisher: request.finisher },
   );
 }
 

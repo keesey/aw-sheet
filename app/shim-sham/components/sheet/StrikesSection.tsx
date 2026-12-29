@@ -57,6 +57,7 @@ export function StrikesSection({
   damageMode,
   fortune,
   failureDamage,
+  finisher,
   attackDelta,
   damagePenalized,
   embedded = false,
@@ -68,6 +69,8 @@ export function StrikesSection({
   fortune?: boolean;
   /** Half precise strike damage on a failure (Confident Finisher). */
   failureDamage?: boolean;
+  /** Name of the finisher the Strikes are part of. */
+  finisher?: string;
   attackDelta: number;
   damagePenalized: boolean;
   embedded?: boolean;
@@ -95,6 +98,7 @@ export function StrikesSection({
               damageMode,
               fortune,
               failureDamage,
+              finisher,
             }}
           />
         </div>

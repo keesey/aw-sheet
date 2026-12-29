@@ -8,11 +8,12 @@ export type DegreeOfSuccess =
   | "success"
   | "critical-success";
 
+/** Best to worst, in the order the buttons are shown. */
 export const DEGREES_OF_SUCCESS: readonly { id: DegreeOfSuccess; label: string }[] = [
-  { id: "critical-failure", label: "Critical Failure" },
-  { id: "failure", label: "Failure" },
-  { id: "success", label: "Success" },
   { id: "critical-success", label: "Critical Success" },
+  { id: "success", label: "Success" },
+  { id: "failure", label: "Failure" },
+  { id: "critical-failure", label: "Critical Failure" },
 ];
 
 export function degreeLabel(degree: DegreeOfSuccess): string {
@@ -37,6 +38,8 @@ export type StrikeRollResult = {
   bonus: number;
   total: number;
   damageMode: StrikeDamageMode;
+  /** Name of the finisher the Strike is part of, e.g. "Confident Finisher". */
+  finisher?: string;
   /** Set once the degree of success is chosen and damage is rolled. */
   outcome?: StrikeOutcome;
 };
@@ -70,6 +73,7 @@ function buildWeaponDamageLine(damage: StrikeDamageProfile): DamageRollLine {
   const weaponRoll = rollDiceNotation(damage.weaponDice);
   return {
     label: `${damage.weaponDice} ${formatDamageType(damage.damageType)}`,
+    type: formatDamageType(damage.damageType),
     rolls: weaponRoll.rolls,
     modifier: damage.flatBonus,
     subtotal: weaponRoll.total + damage.flatBonus,
@@ -79,7 +83,7 @@ function buildWeaponDamageLine(damage: StrikeDamageProfile): DamageRollLine {
 function buildExtraDamageLines(damage: StrikeDamageProfile): DamageRollLine[] {
   return (damage.extraDamage ?? []).map(({ dice, type }) => {
     const roll = rollDiceNotation(dice);
-    return { label: `${dice} ${type}`, rolls: roll.rolls, modifier: 0, subtotal: roll.total };
+    return { label: `${dice} ${type}`, type, rolls: roll.rolls, modifier: 0, subtotal: roll.total };
   });
 }
 
@@ -93,6 +97,7 @@ function buildPrecisionLine(
     const finisherRoll = rollDiceNotation(damage.finisherDice);
     return {
       label: `${damage.finisherDice} precision`,
+      type: "precision",
       rolls: finisherRoll.rolls,
       modifier: 0,
       subtotal: finisherRoll.total,
@@ -101,6 +106,7 @@ function buildPrecisionLine(
 
   return {
     label: `${damage.preciseStrike} precision`,
+    type: "precision",
     rolls: [],
     modifier: damage.preciseStrike,
     subtotal: damage.preciseStrike,
@@ -114,6 +120,7 @@ function appendDeadlyOnCrit(lines: DamageRollLine[], critDice?: string): DamageR
     ...lines,
     {
       label: `${critDice} deadly`,
+      type: "deadly",
       rolls: deadlyRoll.rolls,
       modifier: 0,
       subtotal: deadlyRoll.total,
@@ -127,6 +134,7 @@ function buildFailureLine(damage: StrikeDamageProfile): DamageRollLine | null {
   const roll = rollDiceNotation(damage.finisherDice);
   return {
     label: `half ${damage.finisherDice} ${formatDamageType(damage.damageType)}`,
+    type: formatDamageType(damage.damageType),
     rolls: roll.rolls,
     modifier: 0,
     halved: true,
@@ -141,7 +149,7 @@ export function rollStrikeAttack(
   bonus: number,
   mapIndex: number,
   damageMode: StrikeDamageMode,
-  options: { fortune?: boolean } = {},
+  options: { fortune?: boolean; finisher?: string } = {},
 ): StrikeRollResult {
   const fortuneRolls: [number, number] | undefined = options.fortune
     ? [rollD20(), rollD20()]
@@ -158,6 +166,7 @@ export function rollStrikeAttack(
     bonus,
     total: d20 + bonus,
     damageMode,
+    ...(options.finisher ? { finisher: options.finisher } : {}),
   };
 }
 

@@ -266,6 +266,7 @@ export function CharacterSheetView({
           damageMode={strikesOpenOptions.damageMode}
           fortune={strikesOpenOptions.fortune}
           failureDamage={strikesOpenOptions.failureDamage}
+          finisher={strikesOpenOptions.finisher}
           attackDelta={effects.finesseMeleeAttack}
           damagePenalized={effects.attributeDelta.STR < 0}
           onClose={() => {

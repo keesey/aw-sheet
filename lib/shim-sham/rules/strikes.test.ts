@@ -140,23 +140,35 @@ describe("Strike in two steps", () => {
     expect(rollStrikeOutcome("failure", crossbolter, "finisher", options).damageTotal).toBe(0);
   });
 
-  it("logs the attack, the result and any damage on one line", () => {
+  it("logs the attack, the result and damage by type on one line", () => {
+    vi.spyOn(Math, "random").mockReturnValue(0.5);
     const attack = { ...rollStrikeAttack("rapier", "Rapier", 20, 0, "default"), d20: 12, total: 32 };
     expect(formatRollSummary(attack)).toBe("Rapier: attack 32 (12 + 20)");
-    const withOutcome = (degree: "failure" | "critical-success", damageTotal: number) =>
-      formatRollSummary({
-        ...attack,
-        outcome: {
-          degree,
-          damageTotal,
-          damageLines: damageTotal
-            ? [{ label: "x", rolls: [], modifier: damageTotal, subtotal: damageTotal }]
-            : [],
-        },
-      });
-    expect(withOutcome("critical-success", 40)).toBe(
-      "Rapier: attack 32 (12 + 20), critical success, damage 40",
+
+    const crit = rollStrikeOutcome("critical-success", rapier, "default");
+    const [weapon, fire, electricity, precision, deadly] = crit.damageLines.map((l) => l.subtotal);
+    expect(formatRollSummary({ ...attack, outcome: crit })).toBe(
+      `Rapier: attack 32 (12 + 20), critical success, damage ${crit.damageTotal} ` +
+        `(${weapon} piercing + ${fire} fire + ${electricity} electricity + ${precision} precision + ${deadly} deadly)`,
     );
-    expect(withOutcome("failure", 0)).toBe("Rapier: attack 32 (12 + 20), failure");
+
+    const half = rollStrikeOutcome("failure", rapier, "finisher", { failureDamage: true });
+    expect(formatRollSummary({ ...attack, outcome: half })).toBe(
+      "Rapier: attack 32 (12 + 20), failure, damage 8 piercing",
+    );
+
+    const miss = rollStrikeOutcome("failure", rapier, "default");
+    expect(formatRollSummary({ ...attack, outcome: miss })).toBe(
+      "Rapier: attack 32 (12 + 20), failure",
+    );
+  });
+
+  it("names the finisher in the log", () => {
+    const attack = {
+      ...rollStrikeAttack("rapier", "Rapier", 20, 0, "finisher", { finisher: "Confident Finisher" }),
+      d20: 12,
+      total: 32,
+    };
+    expect(formatRollSummary(attack)).toBe("Confident Finisher — Rapier: attack 32 (12 + 20)");
   });
 });

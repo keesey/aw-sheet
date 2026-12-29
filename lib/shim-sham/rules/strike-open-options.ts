@@ -11,6 +11,8 @@ export type StrikesOpenOptions = {
   fortune?: boolean;
   /** Deal half the finisher's precise strike damage on a failure (Confident Finisher). */
   failureDamage?: boolean;
+  /** Name of the finisher the Strike is part of, for the session log. */
+  finisher?: string;
 };
 
 export const DEFAULT_STRIKES_OPEN: StrikesOpenOptions = {

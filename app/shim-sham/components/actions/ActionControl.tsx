@@ -161,6 +161,7 @@ export function ActionControl({
         weaponFilter: "finisher",
         fortune: action.id === "perfect-finisher",
         failureDamage: action.id === "confident-finisher",
+        finisher: action.name,
       });
       return;
     }
