@@ -330,8 +330,14 @@ export function ActionRow({
         <AonLink href={action.spell.url}>
           <em>{action.spell.name}</em>
         </AonLink>{" "}
-        rank {action.spell.rank}
-        {action.spell.save ? ` · ${action.spell.save}` : null}
+        {action.spell.save ? (
+          <>
+            <span className="action-row__spell-rank">rank {action.spell.rank} · </span>
+            {action.spell.save}
+          </>
+        ) : (
+          <>rank {action.spell.rank}</>
+        )}
       </span>
     ) : null;
     const aside =

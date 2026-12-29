@@ -1497,6 +1497,17 @@ button {
   color: var(--text);
 }
 
+/* Phones: smaller note, without the rank if a save is shown, so the action name stays on one line. */
+@media (max-width: 480px) {
+  .action-row__spell {
+    font-size: 0.85rem;
+  }
+
+  .action-row__spell-rank {
+    display: none;
+  }
+}
+
 .action-row__speeds {
   flex-shrink: 0;
   font-weight: 600;
