@@ -166,7 +166,9 @@ describe("Strike in two steps", () => {
 
   it("names the finisher in the log", () => {
     const attack = {
-      ...rollStrikeAttack("rapier", "Rapier", 20, 0, "finisher", { finisher: "Confident Finisher" }),
+      ...rollStrikeAttack("rapier", "Rapier", 20, 0, "finisher", {
+        finisher: { name: "Confident Finisher" },
+      }),
       d20: 12,
       total: 32,
     };
@@ -189,5 +191,25 @@ describe("Strike in two steps", () => {
       const crit = rollStrikeOutcome("critical-success", damageProfile, "default");
       expect(crit.critSpecialization).toBeUndefined();
     }
+  });
+
+  it("lists the Targeting Finisher effect for the chosen target on a hit", () => {
+    const finisher = { name: "Targeting Finisher", target: "head" } as const;
+    const outcome = (degree: Parameters<typeof rollStrikeOutcome>[0]) =>
+      rollStrikeOutcome(degree, rapier, "finisher", { finisher });
+    expect(outcome("failure").finisherEffect).toBeUndefined();
+    expect(outcome("critical-failure").finisherEffect).toBeUndefined();
+    expect(outcome("success").finisherEffect).toBe("stupefied 2 until the end of your next turn");
+
+    const crit = outcome("critical-success");
+    expect(crit.finisherEffect).toBe(
+      "stupefied 2 until the end of your next turn, and stupefied 1 for 1 minute",
+    );
+    const attack = rollStrikeAttack("rapier", "Rapier", 20, 0, "finisher", { finisher });
+    const log = formatRollSummary({ ...attack, outcome: crit });
+    expect(log).toMatch(/^Targeting Finisher \(Head\) — Rapier: attack /);
+    expect(log).toMatch(
+      /; critical specialization: off-guard until your next turn; target: stupefied 2 until the end of your next turn, and stupefied 1 for 1 minute$/,
+    );
   });
 });

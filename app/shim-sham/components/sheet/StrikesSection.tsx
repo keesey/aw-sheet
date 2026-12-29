@@ -11,6 +11,7 @@ import {
 import { formatSigned, statModClass } from "../../ui/format";
 import { formatStrikeDamage } from "../../ui/format-strike-damage";
 import type { StrikeDamageMode } from "@/lib/shim-sham/rules/strike-open-options";
+import type { StrikeFinisher } from "@/lib/shim-sham/rules/targeting-finisher";
 import { MapRollButtons } from "../MapRollButtons";
 import { AonLink } from "../AonLink";
 
@@ -69,8 +70,8 @@ export function StrikesSection({
   fortune?: boolean;
   /** Half precise strike damage on a failure (Confident Finisher). */
   failureDamage?: boolean;
-  /** Name of the finisher the Strikes are part of. */
-  finisher?: string;
+  /** The finisher the Strikes are part of. */
+  finisher?: StrikeFinisher;
   attackDelta: number;
   damagePenalized: boolean;
   embedded?: boolean;

@@ -8,6 +8,7 @@ import {
   type DegreeOfSuccess,
   type StrikeOutcome,
 } from "@/lib/shim-sham/rules/strike-roll";
+import { finisherLabel, type StrikeFinisher } from "@/lib/shim-sham/rules/targeting-finisher";
 
 import { natClass } from "../../ui/nat-class";
 function AttackRollBreakdown({ d20, bonus }: { d20: number; bonus: number }) {
@@ -76,7 +77,13 @@ function keptFortuneIndex(rolls: [number, number]): number {
   return rolls[0] >= rolls[1] ? 0 : 1;
 }
 
-function StrikeDamage({ outcome }: { outcome: StrikeOutcome }) {
+function StrikeDamage({
+  outcome,
+  finisher,
+}: {
+  outcome: StrikeOutcome;
+  finisher?: StrikeFinisher;
+}) {
   return (
     <>
       <div className={`roll-result__outcome roll-result__degree--${outcome.degree}`} role="status">
@@ -115,6 +122,12 @@ function StrikeDamage({ outcome }: { outcome: StrikeOutcome }) {
         <>
           <div className="roll-result__section-label">Critical Specialization</div>
           <div>{outcome.critSpecialization}</div>
+        </>
+      ) : null}
+      {finisher && outcome.finisherEffect ? (
+        <>
+          <div className="roll-result__section-label">{finisherLabel(finisher)}</div>
+          <div>{outcome.finisherEffect}</div>
         </>
       ) : null}
     </>
@@ -156,7 +169,7 @@ function StrikeRollBody({
       ) : null}
 
       {result.outcome ? (
-        <StrikeDamage outcome={result.outcome} />
+        <StrikeDamage outcome={result.outcome} finisher={result.finisher} />
       ) : (
         <div className="roll-result__degrees" role="group" aria-label="Result">
           {DEGREES_OF_SUCCESS.map(({ id, label }) => (

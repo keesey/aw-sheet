@@ -1,4 +1,5 @@
 import { degreeLabel, type StrikeRollResult } from "@/lib/shim-sham/rules/strike-roll";
+import { finisherLabel } from "@/lib/shim-sham/rules/targeting-finisher";
 
 export type DamageRollLine = {
   label: string;
@@ -98,8 +99,11 @@ export function formatRollSummary(result: RollResult): string {
   const critSpecialization = result.outcome?.critSpecialization
     ? `; critical specialization: ${result.outcome.critSpecialization}`
     : "";
-  const finisher = result.finisher ? `${result.finisher} — ` : "";
-  return `${finisher}${result.label}${mapSuffix}: ${attack}${fortune}${outcome}${damage}${critSpecialization}`;
+  const finisherEffect = result.outcome?.finisherEffect
+    ? `; target: ${result.outcome.finisherEffect}`
+    : "";
+  const finisher = result.finisher ? `${finisherLabel(result.finisher)} — ` : "";
+  return `${finisher}${result.label}${mapSuffix}: ${attack}${fortune}${outcome}${damage}${critSpecialization}${finisherEffect}`;
 }
 
 /** Parse the first numeric bonus from strings like "+12" or "+15/+10/+5". */

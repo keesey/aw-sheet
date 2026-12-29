@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useRef, useState, type ReactNod
 import type { StrikeDamageProfile } from "@/lib/types";
 import { rollCheck, type RollResult } from "@/lib/shim-sham/sheet/roll";
 import type { StrikeDamageMode } from "@/lib/shim-sham/rules/strike-open-options";
+import type { StrikeFinisher } from "@/lib/shim-sham/rules/targeting-finisher";
 import {
   rollStrikeAttack,
   rollStrikeOutcome,
@@ -25,8 +26,8 @@ type StrikeRollRequest = {
   fortune?: boolean;
   /** Deal half the finisher's precise strike damage on a failure. */
   failureDamage?: boolean;
-  /** Name of the finisher the Strike is part of. */
-  finisher?: string;
+  /** The finisher the Strike is part of. */
+  finisher?: StrikeFinisher;
 };
 
 type RollRequest =
@@ -148,6 +149,7 @@ export function RollProvider({
         ...result,
         outcome: rollStrikeOutcome(degree, request.damage, request.damageMode, {
           failureDamage: request.failureDamage,
+          finisher: request.finisher,
         }),
       };
       setResult(next);

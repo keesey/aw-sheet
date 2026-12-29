@@ -1,5 +1,6 @@
 import type { StrikeDamageProfile } from "@/lib/types";
 import type { StrikeDamageMode } from "@/lib/shim-sham/rules/strike-open-options";
+import { targetingFinisherEffect, type StrikeFinisher } from "@/lib/shim-sham/rules/targeting-finisher";
 import { rollD20, rollDiceNotation, type DamageRollLine } from "@/lib/shim-sham/sheet/roll";
 
 export type DegreeOfSuccess =
@@ -27,6 +28,8 @@ export type StrikeOutcome = {
   damageTotal: number;
   /** Critical specialization effect, on a critical success with a weapon that has one. */
   critSpecialization?: string;
+  /** Targeting Finisher's effect on the chosen body part, on a success or critical success. */
+  finisherEffect?: string;
 };
 
 export type StrikeRollResult = {
@@ -40,8 +43,8 @@ export type StrikeRollResult = {
   bonus: number;
   total: number;
   damageMode: StrikeDamageMode;
-  /** Name of the finisher the Strike is part of, e.g. "Confident Finisher". */
-  finisher?: string;
+  /** The finisher the Strike is part of. */
+  finisher?: StrikeFinisher;
   /** Set once the degree of success is chosen and damage is rolled. */
   outcome?: StrikeOutcome;
 };
@@ -151,7 +154,7 @@ export function rollStrikeAttack(
   bonus: number,
   mapIndex: number,
   damageMode: StrikeDamageMode,
-  options: { fortune?: boolean; finisher?: string } = {},
+  options: { fortune?: boolean; finisher?: StrikeFinisher } = {},
 ): StrikeRollResult {
   const fortuneRolls: [number, number] | undefined = options.fortune
     ? [rollD20(), rollD20()]
@@ -177,7 +180,7 @@ export function rollStrikeOutcome(
   degree: DegreeOfSuccess,
   damage: StrikeDamageProfile,
   damageMode: StrikeDamageMode,
-  options: { failureDamage?: boolean } = {},
+  options: { failureDamage?: boolean; finisher?: StrikeFinisher } = {},
 ): StrikeOutcome {
   let damageLines: DamageRollLine[] = [];
 
@@ -194,6 +197,12 @@ export function rollStrikeOutcome(
     if (failureLine) damageLines.push(failureLine);
   }
 
+  const target = options.finisher?.target;
+  const finisherEffect =
+    target && (degree === "success" || degree === "critical-success")
+      ? targetingFinisherEffect(target, degree === "critical-success")
+      : undefined;
+
   return {
     degree,
     damageLines,
@@ -201,5 +210,6 @@ export function rollStrikeOutcome(
     ...(degree === "critical-success" && damage.critSpecialization
       ? { critSpecialization: damage.critSpecialization }
       : {}),
+    ...(finisherEffect ? { finisherEffect } : {}),
   };
 }

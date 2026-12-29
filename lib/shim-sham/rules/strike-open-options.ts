@@ -1,4 +1,5 @@
 import type { StrikesWeaponFilter } from "@/lib/shim-sham/rules/strikes";
+import type { StrikeFinisher } from "@/lib/shim-sham/rules/targeting-finisher";
 
 export type StrikeDamageMode = "default" | "finisher";
 
@@ -11,8 +12,8 @@ export type StrikesOpenOptions = {
   fortune?: boolean;
   /** Deal half the finisher's precise strike damage on a failure (Confident Finisher). */
   failureDamage?: boolean;
-  /** Name of the finisher the Strike is part of, for the session log. */
-  finisher?: string;
+  /** The finisher the Strike is part of. */
+  finisher?: StrikeFinisher;
 };
 
 export const DEFAULT_STRIKES_OPEN: StrikesOpenOptions = {
