@@ -4,6 +4,7 @@ import { Fragment } from "react";
 import type { StrikeDamageProfile } from "@/lib/types";
 import { formatSigned } from "../ui/format";
 import type { StrikeDamageMode } from "@/lib/shim-sham/rules/strike-open-options";
+import type { StrikeFinisher } from "@/lib/shim-sham/rules/targeting-finisher";
 import { useRoll } from "../context/RollContext";
 import { RollBonusButton } from "./RollBonusButton";
 
@@ -27,6 +28,8 @@ export function MapRollButtons({
     damage: StrikeDamageProfile;
     damageMode: StrikeDamageMode;
     fortune?: boolean;
+    failureDamage?: boolean;
+    finisher?: StrikeFinisher;
   };
   rangePenalty?: number;
   endsCover?: boolean;
@@ -61,6 +64,8 @@ export function MapRollButtons({
                         damage: strikeRoll.damage,
                         damageMode: strikeRoll.damageMode,
                         fortune: strikeRoll.fortune,
+                        failureDamage: strikeRoll.failureDamage,
+                        finisher: strikeRoll.finisher,
                       })
                   : () => openRoll(rollLabel, bonus, { endsCover })
               }

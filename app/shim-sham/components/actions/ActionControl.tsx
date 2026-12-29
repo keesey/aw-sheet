@@ -3,12 +3,14 @@ import { getActiveCondition, removeCondition } from "@/lib/shim-sham/rules/condi
 import type { CharacterAction, CoverLevel, RuntimeState } from "@/lib/types";
 import { formatSignedBonus } from "@/lib/shim-sham/rules/skills";
 import type { StrikesOpenOptions } from "@/lib/shim-sham/rules/strike-open-options";
+import type { StrikeFinisher } from "@/lib/shim-sham/rules/targeting-finisher";
 import type { SaveFn } from "../../types";
 import { ActionToggle } from "../ActionToggle";
 import { RollBonusButton } from "../RollBonusButton";
 import { MaskIcon } from "../icons/MaskIcon";
 import { PauseIcon } from "../icons/PauseIcon";
 import { PlayIcon } from "../icons/PlayIcon";
+import { FinisherTargetModal } from "../panels/FinisherTargetModal";
 import { ReloadWeaponModal } from "../panels/ReloadWeaponModal";
 import { WeaponCarryModal, type WeaponCarryModalMode } from "../panels/WeaponCarryModal";
 import type { WeaponStrike } from "@/lib/types";
@@ -120,6 +122,43 @@ function WeaponCarryActionControl({
   );
 }
 
+/** Targeting Finisher: choose the body part, then the Strike. */
+function TargetingFinisherControl({
+  name,
+  disabled,
+  onChoose,
+}: {
+  name: string;
+  disabled: boolean;
+  onChoose: (finisher: StrikeFinisher) => void;
+}) {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <button
+        type="button"
+        className="btn btn-icon action-row__icon-btn"
+        disabled={disabled}
+        onClick={() => setOpen(true)}
+        aria-label="Choose target"
+      >
+        <MaskIcon className="rapier-icon" />
+      </button>
+      {open ? (
+        <FinisherTargetModal
+          title={name}
+          onChoose={(target) => {
+            setOpen(false);
+            onChoose({ name, target });
+          }}
+          onClose={() => setOpen(false)}
+        />
+      ) : null}
+    </>
+  );
+}
+
 export function ActionControl({
   action,
   runtime,
@@ -153,13 +192,14 @@ export function ActionControl({
     if (
       action.id === "confident-finisher" ||
       action.id === "mobile-finisher" ||
-      action.id === "targeting-finisher" ||
       action.id === "perfect-finisher"
     ) {
       onOpenStrikes({
         damageMode: "finisher",
         weaponFilter: "finisher",
         fortune: action.id === "perfect-finisher",
+        failureDamage: action.id === "confident-finisher",
+        finisher: { name: action.name },
       });
       return;
     }
@@ -324,6 +364,17 @@ export function ActionControl({
         />
       );
     case "strikes":
+      if (action.id === "targeting-finisher") {
+        return (
+          <TargetingFinisherControl
+            name={action.name}
+            disabled={disabled}
+            onChoose={(finisher) =>
+              onOpenStrikes({ damageMode: "finisher", weaponFilter: "finisher", finisher })
+            }
+          />
+        );
+      }
       if (action.id === "opportune-riposte") {
         return (
           <div className="action-riposte-btns">

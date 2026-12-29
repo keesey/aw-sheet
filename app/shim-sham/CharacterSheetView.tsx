@@ -1,5 +1,6 @@
 "use client";
 
+import { finisherLabel } from "@/lib/shim-sham/rules/targeting-finisher";
 import type { MutableRefObject } from "react";
 import { BottomNav } from "./components/BottomNav";
 import { AttributesSection } from "./components/sheet/AttributesSection";
@@ -255,7 +256,13 @@ export function CharacterSheetView({
 
       {strikesOpen && runtime.encounter && (
         <StrikesPanel
-          title={strikesOpenOptions.quickDraw ? "Quick Draw" : "Strikes"}
+          title={
+            strikesOpenOptions.quickDraw
+              ? "Quick Draw"
+              : strikesOpenOptions.finisher?.target
+                ? finisherLabel(strikesOpenOptions.finisher)
+                : "Strikes"
+          }
           weapons={(() => {
             const filtered = filterWeaponStrikes(data.weapons, strikesOpenOptions.weaponFilter);
             return strikesOpenOptions.quickDraw
@@ -265,6 +272,8 @@ export function CharacterSheetView({
           finisherDice={level.finisherDice}
           damageMode={strikesOpenOptions.damageMode}
           fortune={strikesOpenOptions.fortune}
+          failureDamage={strikesOpenOptions.failureDamage}
+          finisher={strikesOpenOptions.finisher}
           attackDelta={effects.finesseMeleeAttack}
           damagePenalized={effects.attributeDelta.STR < 0}
           onClose={() => {

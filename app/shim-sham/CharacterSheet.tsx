@@ -12,6 +12,7 @@ import { hasCharmedLife } from "@/lib/shim-sham/rules/charmed-life";
 import { UnlockGate } from "./components/UnlockGate";
 import { formatRollSummary, type RollResult } from "@/lib/shim-sham/sheet/roll";
 import { SHIM_SHAM_CONSUMABLES } from "@/lib/shim-sham/data/inventory";
+import type { StrikeRollResult } from "@/lib/shim-sham/rules/strike-roll";
 import { drawWeaponStrikePatch } from "@/lib/shim-sham/data/weapon-carry";
 import { projectileMagazineKey } from "@/lib/shim-sham/rules/projectile-ammo";
 import { appendSessionLogLine } from "@/lib/shim-sham/sheet/session-log";
@@ -73,17 +74,23 @@ export default function CharacterSheet() {
       setNotesDraft(nextNotes);
 
       const body: SheetPatch = { notes: nextNotes };
-      if (
-        result.kind === "strike" ||
-        (result.kind === "check" && result.endsCover)
-      ) {
+      if (result.kind === "check" && result.endsCover) {
         body.cover = "none";
       }
-      if (result.kind === "strike" && result.damageMode === "finisher") {
+      void saveSheet(body);
+    },
+    [notesDraftRef, runtimeNotesRef, saveSheet, setNotesDraft],
+  );
+
+  /** Costs of making the attack, whatever its result: cover, panache, ammo, drawing the weapon. */
+  const handleStrikeAttack = useCallback(
+    (attack: StrikeRollResult) => {
+      const body: SheetPatch = { cover: "none" };
+      if (attack.damageMode === "finisher") {
         body.panache = false;
       }
-      if (result.kind === "strike" && vm) {
-        const magazineKey = projectileMagazineKey(result.strikeId);
+      if (vm) {
+        const magazineKey = projectileMagazineKey(attack.strikeId);
         if (magazineKey) {
           body[magazineKey] = Math.max(0, vm.runtime[magazineKey] - 1);
         }
@@ -91,7 +98,7 @@ export default function CharacterSheet() {
           const drawPatch = drawWeaponStrikePatch(
             vm.runtime,
             SHIM_SHAM_CONSUMABLES,
-            result.strikeId,
+            attack.strikeId,
           );
           if (drawPatch?.weaponCarry) {
             body.weaponCarry = drawPatch.weaponCarry;
@@ -100,7 +107,7 @@ export default function CharacterSheet() {
       }
       void saveSheet(body);
     },
-    [notesDraftRef, runtimeNotesRef, saveSheet, setNotesDraft, strikesOpenOptions.quickDraw, vm],
+    [saveSheet, strikesOpenOptions.quickDraw, vm],
   );
 
   const applyHpDelta = useCallback(
@@ -153,7 +160,11 @@ export default function CharacterSheet() {
   }
 
   return (
-    <RollProvider onRollResult={handleRollResult} charmedLife={charmedLife}>
+    <RollProvider
+      onRollResult={handleRollResult}
+      onStrikeAttack={handleStrikeAttack}
+      charmedLife={charmedLife}
+    >
       <CharacterSheetView
         vm={vm}
         kvConfigured={kvConfigured}

@@ -140,6 +140,8 @@ export function useCharacterSheet() {
         }
         throw new Error(result.error);
       }
+      // Update now, not after the next render: a queued save may start before then.
+      sheetRef.current = result.sheet;
       if (mountedRef.current) {
         setSheet(result.sheet);
         setKvConfigured(result.kvConfigured);

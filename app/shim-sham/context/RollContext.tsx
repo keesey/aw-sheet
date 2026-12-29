@@ -4,7 +4,13 @@ import { createContext, useCallback, useContext, useRef, useState, type ReactNod
 import type { StrikeDamageProfile } from "@/lib/types";
 import { rollCheck, type RollResult } from "@/lib/shim-sham/sheet/roll";
 import type { StrikeDamageMode } from "@/lib/shim-sham/rules/strike-open-options";
-import { rollStrikeAttack } from "@/lib/shim-sham/rules/strike-roll";
+import type { StrikeFinisher } from "@/lib/shim-sham/rules/targeting-finisher";
+import {
+  rollStrikeAttack,
+  rollStrikeOutcome,
+  type DegreeOfSuccess,
+  type StrikeRollResult,
+} from "@/lib/shim-sham/rules/strike-roll";
 import { CHARMED_LIFE_BONUS } from "@/lib/shim-sham/rules/charmed-life";
 import { RollResultModal } from "../components/panels/RollResultModal";
 import { CharmedLifePrompt } from "../components/panels/CharmedLifePrompt";
@@ -18,6 +24,10 @@ type StrikeRollRequest = {
   damageMode: StrikeDamageMode;
   /** Roll the attack twice and use the better result. */
   fortune?: boolean;
+  /** Deal half the finisher's precise strike damage on a failure. */
+  failureDamage?: boolean;
+  /** The finisher the Strike is part of. */
+  finisher?: StrikeFinisher;
 };
 
 type RollRequest =
@@ -53,19 +63,22 @@ function executeRoll(request: RollRequest): RollResult {
     request.label,
     request.bonus,
     request.mapIndex,
-    request.damage,
     request.damageMode,
-    { fortune: request.fortune },
+    { fortune: request.fortune, finisher: request.finisher },
   );
 }
 
 export function RollProvider({
   children,
   onRollResult,
+  onStrikeAttack,
   charmedLife,
 }: {
   children: ReactNode;
+  /** A finished roll. Strikes finish when their result is chosen, or when closed without one. */
   onRollResult?: (result: RollResult) => void;
+  /** A Strike's attack was rolled (once per Strike, not on rerolls). */
+  onStrikeAttack?: (attack: StrikeRollResult) => void;
   charmedLife?: CharmedLifeOptions;
 }) {
   const requestRef = useRef<RollRequest | null>(null);
@@ -77,9 +90,10 @@ export function RollProvider({
       requestRef.current = request;
       const next = executeRoll(request);
       setResult(next);
-      onRollResult?.(next);
+      if (next.kind === "strike") onStrikeAttack?.(next);
+      else onRollResult?.(next);
     },
-    [onRollResult],
+    [onRollResult, onStrikeAttack],
   );
 
   const openRoll = useCallback(
@@ -122,9 +136,27 @@ export function RollProvider({
   );
 
   const closeRoll = useCallback(() => {
+    if (result?.kind === "strike" && !result.outcome) onRollResult?.(result);
     requestRef.current = null;
     setResult(null);
-  }, []);
+  }, [onRollResult, result]);
+
+  const chooseDegree = useCallback(
+    (degree: DegreeOfSuccess) => {
+      const request = requestRef.current;
+      if (request?.type !== "strike" || result?.kind !== "strike" || result.outcome) return;
+      const next: StrikeRollResult = {
+        ...result,
+        outcome: rollStrikeOutcome(degree, request.damage, request.damageMode, {
+          failureDamage: request.failureDamage,
+          finisher: request.finisher,
+        }),
+      };
+      setResult(next);
+      onRollResult?.(next);
+    },
+    [onRollResult, result],
+  );
 
   const reroll = useCallback(() => {
     if (!requestRef.current) return;
@@ -147,6 +179,7 @@ export function RollProvider({
           result={result}
           onClose={closeRoll}
           onReroll={reroll}
+          onChooseDegree={chooseDegree}
           onGainPanache={
             result.kind === "check" && result.charmedLife && charmedLife?.inEncounter
               ? () => {

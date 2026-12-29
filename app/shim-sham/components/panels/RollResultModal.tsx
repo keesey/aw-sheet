@@ -1,7 +1,14 @@
 "use client";
 
-import { Fragment, useEffect, useState } from "react";
-import { rollDiceNotation, type DamageRollLine, type RollResult } from "@/lib/shim-sham/sheet/roll";
+import { Fragment, useEffect } from "react";
+import type { DamageRollLine, RollResult } from "@/lib/shim-sham/sheet/roll";
+import {
+  DEGREES_OF_SUCCESS,
+  degreeLabel,
+  type DegreeOfSuccess,
+  type StrikeOutcome,
+} from "@/lib/shim-sham/rules/strike-roll";
+import { finisherLabel, type StrikeFinisher } from "@/lib/shim-sham/rules/targeting-finisher";
 
 import { natClass } from "../../ui/nat-class";
 function AttackRollBreakdown({ d20, bonus }: { d20: number; bonus: number }) {
@@ -60,43 +67,9 @@ function DamageRollCell({ line }: { line: DamageRollLine }) {
     );
   }
 
+  if (line.halved) return <>({terms}) ÷ 2</>;
+
   return terms;
-}
-
-function CritEffectControl({
-  critNote,
-  critDice,
-  isCrit,
-  resetKey,
-}: {
-  critNote: string;
-  critDice: string;
-  isCrit: boolean;
-  resetKey: string;
-}) {
-  const [critRoll, setCritRoll] = useState<number | null>(null);
-
-  useEffect(() => {
-    setCritRoll(null);
-  }, [resetKey]);
-
-  return (
-    <div
-      className={`roll-result__crit-note${isCrit ? " roll-result__crit-note--active" : ""}`}
-    >
-      <button
-        type="button"
-        className="roll-result__crit-btn"
-        onClick={() => setCritRoll(rollDiceNotation(critDice).total)}
-        aria-label={`Roll ${critDice} for ${critNote}`}
-      >
-        {critNote}
-      </button>
-      {critRoll != null ? (
-        <div className="roll-result__crit-roll">{critRoll}</div>
-      ) : null}
-    </div>
-  );
 }
 
 /** Index of the d20 kept from a roll-twice (fortune) attack: the higher one. */
@@ -104,9 +77,71 @@ function keptFortuneIndex(rolls: [number, number]): number {
   return rolls[0] >= rolls[1] ? 0 : 1;
 }
 
-function StrikeRollBody({ result }: { result: Extract<RollResult, { kind: "strike" }> }) {
+function StrikeDamage({
+  outcome,
+  finisher,
+}: {
+  outcome: StrikeOutcome;
+  finisher?: StrikeFinisher;
+}) {
+  return (
+    <>
+      <div className={`roll-result__outcome roll-result__degree--${outcome.degree}`} role="status">
+        {degreeLabel(outcome.degree)}
+      </div>
+      <div className="roll-result__section-label">Damage</div>
+      {outcome.damageLines.length === 0 ? (
+        <div className="roll-result__no-damage">No damage</div>
+      ) : (
+        <table className="roll-damage-table">
+          <thead>
+            <tr>
+              <th scope="col">Type</th>
+              <th scope="col">Roll</th>
+              <th scope="col">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            {outcome.damageLines.map((line) => (
+              <tr key={line.label}>
+                <td>{line.label}</td>
+                <td className="roll-damage-table__roll-cell">
+                  <DamageRollCell line={line} />
+                </td>
+                <td>{line.subtotal}</td>
+              </tr>
+            ))}
+            <tr className="roll-damage-table__total-row">
+              <td colSpan={2}>Total</td>
+              <td>{outcome.damageTotal}</td>
+            </tr>
+          </tbody>
+        </table>
+      )}
+      {outcome.critSpecialization ? (
+        <>
+          <div className="roll-result__section-label">Critical Specialization</div>
+          <div>{outcome.critSpecialization}</div>
+        </>
+      ) : null}
+      {finisher && outcome.finisherEffect ? (
+        <>
+          <div className="roll-result__section-label">{finisherLabel(finisher)}</div>
+          <div>{outcome.finisherEffect}</div>
+        </>
+      ) : null}
+    </>
+  );
+}
+
+function StrikeRollBody({
+  result,
+  onChooseDegree,
+}: {
+  result: Extract<RollResult, { kind: "strike" }>;
+  onChooseDegree: (degree: DegreeOfSuccess) => void;
+}) {
   const nat = natClass(result.d20);
-  const deadlyRolled = result.damageLines.some((line) => line.label.includes("deadly"));
 
   return (
     <>
@@ -133,47 +168,22 @@ function StrikeRollBody({ result }: { result: Extract<RollResult, { kind: "strik
         </div>
       ) : null}
 
-      <div className="roll-result__section-label">Damage</div>
-      <table className="roll-damage-table">
-        <thead>
-          <tr>
-            <th scope="col">Type</th>
-            <th scope="col">Roll</th>
-            <th scope="col">Total</th>
-          </tr>
-        </thead>
-        <tbody>
-          {result.damageLines.map((line) => (
-            <tr key={line.label}>
-              <td>{line.label}</td>
-              <td className="roll-damage-table__roll-cell">
-                <DamageRollCell line={line} />
-              </td>
-              <td>{line.subtotal}</td>
-            </tr>
+      {result.outcome ? (
+        <StrikeDamage outcome={result.outcome} finisher={result.finisher} />
+      ) : (
+        <div className="roll-result__degrees" role="group" aria-label="Result">
+          {DEGREES_OF_SUCCESS.map(({ id, label }) => (
+            <button
+              key={id}
+              type="button"
+              className={`btn roll-result__degree roll-result__degree--${id}`}
+              onClick={() => onChooseDegree(id)}
+            >
+              {label}
+            </button>
           ))}
-          <tr className="roll-damage-table__total-row">
-            <td colSpan={2}>Total</td>
-            <td>{result.damageTotal}</td>
-          </tr>
-        </tbody>
-      </table>
-
-      {result.critNote && result.critDice && !deadlyRolled ? (
-        <CritEffectControl
-          critNote={result.critNote}
-          critDice={result.critDice}
-          isCrit={result.isCrit}
-          resetKey={`${result.d20}-${result.damageTotal}`}
-        />
-      ) : result.critNote ? (
-        <div
-          className={`roll-result__crit-note${result.isCrit ? " roll-result__crit-note--active" : ""}`}
-        >
-          {result.critNote}
-          {result.isCrit ? " (on critical hit)" : null}
         </div>
-      ) : null}
+      )}
     </>
   );
 }
@@ -182,11 +192,14 @@ export function RollResultModal({
   result,
   onClose,
   onReroll,
+  onChooseDegree,
   onGainPanache,
 }: {
   result: RollResult;
   onClose: () => void;
   onReroll: () => void;
+  /** Strikes: pick the attack's result, which rolls the damage. */
+  onChooseDegree: (degree: DegreeOfSuccess) => void;
   /** Charmed Life: shown when the save may have succeeded, to gain panache. */
   onGainPanache?: () => void;
 }) {
@@ -212,7 +225,7 @@ export function RollResultModal({
         </div>
         <div className="panel-body roll-result-body">
           {result.kind === "strike" ? (
-            <StrikeRollBody result={result} />
+            <StrikeRollBody result={result} onChooseDegree={onChooseDegree} />
           ) : (
             <CheckRollBody result={result} />
           )}
@@ -225,9 +238,11 @@ export function RollResultModal({
               Saved — gain panache
             </button>
           ) : null}
-          <button type="button" className="btn roll-result__reroll" onClick={onReroll}>
-            Roll again
-          </button>
+          {result.kind === "strike" && result.outcome ? null : (
+            <button type="button" className="btn roll-result__reroll" onClick={onReroll}>
+              {result.kind === "strike" ? "Reroll" : "Roll again"}
+            </button>
+          )}
         </div>
       </div>
     </>

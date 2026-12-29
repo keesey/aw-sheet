@@ -1,12 +1,17 @@
-import type { StrikeRollResult } from "@/lib/shim-sham/rules/strike-roll";
+import { degreeLabel, type StrikeRollResult } from "@/lib/shim-sham/rules/strike-roll";
+import { finisherLabel } from "@/lib/shim-sham/rules/targeting-finisher";
 
 export type DamageRollLine = {
   label: string;
+  /** Damage type (or "precision" / "deadly") without the dice, for the session log. */
+  type: string;
   rolls: number[];
   modifier: number;
   subtotal: number;
   /** When set (>1), damage was multiplied on a critical hit (rolls are shown once). */
   critMultiplier?: number;
+  /** Subtotal is half the rolls, rounded down (rolls are shown in full). */
+  halved?: boolean;
 };
 
 export type CheckRollResult = {
@@ -65,6 +70,12 @@ function formatD20Breakdown(d20: number, bonus: number): string | null {
   return `${d20}${bonusText}`;
 }
 
+/** e.g. "damage 13 piercing" or "damage 45 (18 piercing + 4 fire + 23 precision)". */
+function formatDamageSummary(lines: DamageRollLine[], total: number): string {
+  const parts = lines.map((line) => `${line.subtotal} ${line.type}`);
+  return parts.length === 1 ? `damage ${parts[0]}` : `damage ${total} (${parts.join(" + ")})`;
+}
+
 /** One-line summary for session notes. */
 export function formatRollSummary(result: RollResult): string {
   if (result.kind === "check") {
@@ -74,8 +85,10 @@ export function formatRollSummary(result: RollResult): string {
   }
 
   const mapSuffix = result.mapIndex > 0 ? ` (MAP ${result.mapIndex + 1})` : "";
-  const outcome =
-    result.isCrit ? ", crit" : result.isFumble ? ", fumble" : "";
+  const outcome = result.outcome ? `, ${degreeLabel(result.outcome.degree).toLowerCase()}` : "";
+  const damage = result.outcome?.damageLines.length
+    ? `, ${formatDamageSummary(result.outcome.damageLines, result.outcome.damageTotal)}`
+    : "";
   const breakdown = formatD20Breakdown(result.d20, result.bonus);
   const fortune = result.fortuneRolls
     ? `, rolled twice: ${result.fortuneRolls.join(" & ")}`
@@ -83,7 +96,14 @@ export function formatRollSummary(result: RollResult): string {
   const attack = breakdown
     ? `attack ${result.total} (${breakdown})`
     : `attack ${result.total}`;
-  return `${result.label}${mapSuffix}: ${attack}${fortune}, damage ${result.damageTotal}${outcome}`;
+  const critSpecialization = result.outcome?.critSpecialization
+    ? `; critical specialization: ${result.outcome.critSpecialization}`
+    : "";
+  const finisherEffect = result.outcome?.finisherEffect
+    ? `; target: ${result.outcome.finisherEffect}`
+    : "";
+  const finisher = result.finisher ? `${finisherLabel(result.finisher)} — ` : "";
+  return `${finisher}${result.label}${mapSuffix}: ${attack}${fortune}${outcome}${damage}${critSpecialization}${finisherEffect}`;
 }
 
 /** Parse the first numeric bonus from strings like "+12" or "+15/+10/+5". */

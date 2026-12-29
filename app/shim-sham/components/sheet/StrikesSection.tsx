@@ -11,6 +11,7 @@ import {
 import { formatSigned, statModClass } from "../../ui/format";
 import { formatStrikeDamage } from "../../ui/format-strike-damage";
 import type { StrikeDamageMode } from "@/lib/shim-sham/rules/strike-open-options";
+import type { StrikeFinisher } from "@/lib/shim-sham/rules/targeting-finisher";
 import { MapRollButtons } from "../MapRollButtons";
 import { AonLink } from "../AonLink";
 
@@ -56,6 +57,8 @@ export function StrikesSection({
   finisherDice,
   damageMode,
   fortune,
+  failureDamage,
+  finisher,
   attackDelta,
   damagePenalized,
   embedded = false,
@@ -65,6 +68,10 @@ export function StrikesSection({
   damageMode: StrikeDamageMode;
   /** Roll attacks twice and keep the better (Perfect Finisher). */
   fortune?: boolean;
+  /** Half precise strike damage on a failure (Confident Finisher). */
+  failureDamage?: boolean;
+  /** The finisher the Strikes are part of. */
+  finisher?: StrikeFinisher;
   attackDelta: number;
   damagePenalized: boolean;
   embedded?: boolean;
@@ -86,7 +93,14 @@ export function StrikesSection({
             values={w.mapAttacks}
             className={statModClass(attackDelta) ?? undefined}
             rangePenalty={rangePenalty}
-            strikeRoll={{ strikeId: w.id, damage: w.damageProfile, damageMode, fortune }}
+            strikeRoll={{
+              strikeId: w.id,
+              damage: w.damageProfile,
+              damageMode,
+              fortune,
+              failureDamage,
+              finisher,
+            }}
           />
         </div>
         <div className="strike-damage-row">

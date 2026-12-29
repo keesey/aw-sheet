@@ -40,6 +40,8 @@ export type StrikeDamageProfile = {
   critNote?: string;
   /** e.g. "1d8" from "+1d8 deadly on crit". */
   critDice?: string;
+  /** Critical specialization effect, if Shim Sham gets it with this weapon. */
+  critSpecialization?: string;
 };
 
 export type ProficiencyRank = "U" | "T" | "E" | "M" | "L";
