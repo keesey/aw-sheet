@@ -9,7 +9,7 @@ import {
   resolveConditionEffects,
   runtimeDerivedStats,
 } from "@/lib/shim-sham/rules/condition-effects";
-import { buildSkillEntries, getSkillKeyAttributes, skillBonusByName } from "@/lib/shim-sham/rules/skills";
+import { buildSkillEntries, getSkillKeyAttributes } from "@/lib/shim-sham/rules/skills";
 import { circumstanceAcBonus } from "@/lib/shim-sham/rules/ac-bonuses";
 import { buildAreaWeaponEntries } from "@/lib/shim-sham/data/area-weapons";
 import { buildStrikeAction } from "@/lib/shim-sham/rules/strike-action";
@@ -62,7 +62,6 @@ export function deriveSheetViewModel(sheet: CharacterSheet) {
   const bulkBarPct = Math.min(100, (inventoryBulk / inventoryBulkMax) * 100);
   const bulkBarFillColor = bulkBarColor(inventoryBulk, effectiveStr);
   const strikeAction = buildStrikeAction();
-  const athleticsBonus = skillBonusByName(data.skills, "Athletics");
   const areaWeapons = buildAreaWeaponEntries(
     data.weapons,
     data.consumableCatalog,
@@ -95,7 +94,7 @@ export function deriveSheetViewModel(sheet: CharacterSheet) {
     bulkBarPct,
     bulkBarFillColor,
     strikeAction,
-    athleticsBonus,
+    athleticsBonus: data.athleticsBonus,
     areaWeapons,
     speedEntries,
     isDying,

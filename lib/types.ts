@@ -245,6 +245,8 @@ export type CharacterSheet = {
     anathema: string[];
     armor: AonLink;
     skills: SkillEntry[];
+    /** Athletics modifier, even while untrained (when it is left out of skills). */
+    athleticsBonus: number;
     weapons: WeaponStrike[];
     actions: CharacterAction[];
     inventory: InventoryItem[];
