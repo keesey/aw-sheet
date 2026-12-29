@@ -445,7 +445,10 @@ export function buildWeaponStrikes(
     name: strike.name,
     mapAttacks,
     damage: formatDamage(strike, snapshot, rank, strike.ranged ? 0 : strDamageDelta),
-    damageProfile: buildDamageProfile(strike, snapshot, rank, strike.ranged ? 0 : strDamageDelta),
+    damageProfile: {
+      ...buildDamageProfile(strike, snapshot, rank, strike.ranged ? 0 : strDamageDelta),
+      critSpecialization,
+    },
     critNote: strike.critNote,
     critSpecialization,
     upgradeCritNotes: strike.upgrades?.map((upgrade) => upgrade.critNote),

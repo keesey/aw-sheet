@@ -111,6 +111,12 @@ function StrikeDamage({ outcome }: { outcome: StrikeOutcome }) {
           </tbody>
         </table>
       )}
+      {outcome.critSpecialization ? (
+        <>
+          <div className="roll-result__section-label">Critical Specialization</div>
+          <div>{outcome.critSpecialization}</div>
+        </>
+      ) : null}
     </>
   );
 }

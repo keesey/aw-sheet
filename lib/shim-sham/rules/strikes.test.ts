@@ -149,7 +149,8 @@ describe("Strike in two steps", () => {
     const [weapon, fire, electricity, precision, deadly] = crit.damageLines.map((l) => l.subtotal);
     expect(formatRollSummary({ ...attack, outcome: crit })).toBe(
       `Rapier: attack 32 (12 + 20), critical success, damage ${crit.damageTotal} ` +
-        `(${weapon} piercing + ${fire} fire + ${electricity} electricity + ${precision} precision + ${deadly} deadly)`,
+        `(${weapon} piercing + ${fire} fire + ${electricity} electricity + ${precision} precision + ${deadly} deadly)` +
+        "; critical specialization: off-guard until your next turn",
     );
 
     const half = rollStrikeOutcome("failure", rapier, "finisher", { failureDamage: true });
@@ -170,5 +171,23 @@ describe("Strike in two steps", () => {
       total: 32,
     };
     expect(formatRollSummary(attack)).toBe("Confident Finisher — Rapier: attack 32 (12 + 20)");
+  });
+
+  it("gives the critical specialization effect only on a critical success", () => {
+    for (const { damageProfile, critSpecialization } of strikes) {
+      expect(critSpecialization).toBeTruthy();
+      const effect = (degree: Parameters<typeof rollStrikeOutcome>[0]) =>
+        rollStrikeOutcome(degree, damageProfile, "default").critSpecialization;
+      expect(effect("critical-success")).toBe(critSpecialization);
+      expect(effect("success")).toBeUndefined();
+      expect(effect("failure")).toBeUndefined();
+    }
+  });
+
+  it("has no critical specialization before Weapon Expertise at level 5", () => {
+    for (const { damageProfile } of buildWeaponStrikes(requireLevelSnapshot(4))) {
+      const crit = rollStrikeOutcome("critical-success", damageProfile, "default");
+      expect(crit.critSpecialization).toBeUndefined();
+    }
   });
 });

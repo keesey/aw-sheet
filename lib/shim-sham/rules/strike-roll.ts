@@ -25,6 +25,8 @@ export type StrikeOutcome = {
   /** Empty when the Strike deals no damage. */
   damageLines: DamageRollLine[];
   damageTotal: number;
+  /** Critical specialization effect, on a critical success with a weapon that has one. */
+  critSpecialization?: string;
 };
 
 export type StrikeRollResult = {
@@ -196,5 +198,8 @@ export function rollStrikeOutcome(
     degree,
     damageLines,
     damageTotal: damageLines.reduce((sum, line) => sum + line.subtotal, 0),
+    ...(degree === "critical-success" && damage.critSpecialization
+      ? { critSpecialization: damage.critSpecialization }
+      : {}),
   };
 }
