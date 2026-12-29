@@ -11,6 +11,27 @@ const AON = "https://2e.aonsrd.com";
 
 type WeaponCategory = "simple" | "martial" | "unarmed";
 
+type WeaponUpgrade = {
+  dice: string;
+  type: string;
+  /** Extra effect on a critical hit. */
+  critNote: string;
+};
+
+/** @see https://2e.aonsrd.com/treasure/69-flaming-module */
+const FLAMING_MODULE_COMMERCIAL: WeaponUpgrade = {
+  dice: "1d6",
+  type: "fire",
+  critNote: "1d10 persistent fire",
+};
+
+/** @see https://2e.aonsrd.com/treasure/77-shock-module */
+const SHOCK_MODULE_COMMERCIAL: WeaponUpgrade = {
+  dice: "1d6",
+  type: "electricity",
+  critNote: "equal electricity damage to up to 2 other creatures within 10 ft. of target",
+};
+
 type StrikeDefinition = {
   id: string;
   name: string;
@@ -28,6 +49,8 @@ type StrikeDefinition = {
   damageType: string;
   /** Shown on its own line below damage, e.g. "+1d8 deadly on crit". */
   critNote?: string;
+  /** Installed upgrades that add damage. */
+  upgrades?: readonly WeaponUpgrade[];
   expend?: number;
   traits: string[];
   url: string;
@@ -104,14 +127,15 @@ const SHIM_SHAM_STRIKES: readonly StrikeDefinition[] = [
   },
   {
     id: "rapier",
-    name: "Nano-Edge Rapier (Advanced)",
+    name: "Nano-Edge Rapier (Superior)",
     category: "martial",
     weaponGroup: "sword",
     finesse: true,
-    tracking: 1,
+    tracking: 2,
     dice: "2d6",
     damageType: "P",
     critNote: "+1d8 deadly",
+    upgrades: [FLAMING_MODULE_COMMERCIAL, SHOCK_MODULE_COMMERCIAL],
     traits: ["Sword", "Deadly d8", "Disarm", "Finesse"],
     url: `${AON}/actions/15-strike`,
     weaponUrl: `${AON}/equipment/weapons/17-nano-edge-rapier`,
@@ -337,6 +361,7 @@ function buildDamageProfile(
     kickbackDamageBonus(strike.traits);
   return {
     weaponDice: strike.dice,
+    extraDamage: strike.upgrades?.map(({ dice, type }) => ({ dice, type })),
     flatBonus,
     damageType: strike.damageType,
     preciseStrike: usesPreciseStrike(strike) ? snapshot.preciseStrike : 0,
@@ -377,6 +402,9 @@ function formatDamage(
   let text = strike.dice;
   if (bonus !== 0) text += signed(bonus);
   text += ` ${strike.damageType}`;
+  for (const upgrade of strike.upgrades ?? []) {
+    text += ` +${upgrade.dice} ${upgrade.type}`;
+  }
 
   if (usesPreciseStrike(strike)) {
     text += ` ${signed(snapshot.preciseStrike)} precision`;
@@ -420,6 +448,7 @@ export function buildWeaponStrikes(
     damageProfile: buildDamageProfile(strike, snapshot, rank, strike.ranged ? 0 : strDamageDelta),
     critNote: strike.critNote,
     critSpecialization,
+    upgradeCritNotes: strike.upgrades?.map((upgrade) => upgrade.critNote),
     traits: [...strike.traits],
     url: strike.url,
     weaponUrl: strike.weaponUrl,

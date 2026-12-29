@@ -56,6 +56,13 @@ function buildWeaponDamageLine(damage: StrikeDamageProfile): DamageRollLine {
   };
 }
 
+function buildExtraDamageLines(damage: StrikeDamageProfile): DamageRollLine[] {
+  return (damage.extraDamage ?? []).map(({ dice, type }) => {
+    const roll = rollDiceNotation(dice);
+    return { label: `${dice} ${type}`, rolls: roll.rolls, modifier: 0, subtotal: roll.total };
+  });
+}
+
 function buildPrecisionLine(
   damage: StrikeDamageProfile,
   damageMode: StrikeDamageMode,
@@ -110,7 +117,7 @@ export function rollStrikeAttack(
   const isCrit = d20 === 20;
   const isFumble = d20 === 1;
 
-  let damageLines = [buildWeaponDamageLine(damage)];
+  let damageLines = [buildWeaponDamageLine(damage), ...buildExtraDamageLines(damage)];
   const precisionLine = buildPrecisionLine(damage, damageMode);
   if (precisionLine) damageLines.push(precisionLine);
   if (isCrit) {

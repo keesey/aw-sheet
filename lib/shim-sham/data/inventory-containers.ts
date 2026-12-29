@@ -16,6 +16,8 @@ import {
 export const UPGRADE_PARENT_ITEM: Record<string, string> = {
   jetpack: "tempweave",
   "force-field": "tempweave",
+  "flaming-module-rapier": "rapier-item",
+  "shock-module-rapier": "rapier-item",
   "bipod-breaching-gun": "breaching-gun-item",
   "reinforced-stock": "crossbolter-item",
 };

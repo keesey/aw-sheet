@@ -125,4 +125,4 @@ When Redis is not configured, include `_baseRuntime` with the client's current r
 - **Inventory editing** — worn equipment is view-only; consumable tracking and ad hoc items only.
 - **Roll engine** — no Keen Flair (19→crit on attacks) or save degree upgrades.
 - **Offline** — web manifest for standalone install (`app/manifest.ts`); no service worker / offline cache.
-- **Data to verify** — swim speed (35′ with panache at level 6, not in progression); rapier grade (Advanced vs commercial in inventory).
+- **Data to verify** — swim speed (35′ with panache at level 6, not in progression).

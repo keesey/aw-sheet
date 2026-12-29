@@ -94,7 +94,7 @@ export function StrikesSection({
             {formatStrikeDamage(w.damage, finisherDice, damageMode)}
           </div>
         </div>
-        {w.critNote || w.critSpecialization ? (
+        {w.critNote || w.critSpecialization || w.upgradeCritNotes?.length ? (
           <div className="strike-crit-notes">
             {w.critNote ? (
               <div className="strike-crit">
@@ -106,6 +106,11 @@ export function StrikesSection({
                 <strong>Crit:</strong> {w.critSpecialization}
               </div>
             ) : null}
+            {w.upgradeCritNotes?.map((note) => (
+              <div key={note} className="strike-crit">
+                <strong>Crit:</strong> {note}
+              </div>
+            ))}
           </div>
         ) : null}
         {w.rangeIncrement != null ? (

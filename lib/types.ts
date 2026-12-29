@@ -18,6 +18,8 @@ export type WeaponStrike = {
   critNote?: string;
   /** Weapon group critical specialization when expert+ (Weapon Expertise 5+). */
   critSpecialization?: string;
+  /** Critical hit effects of installed upgrades, e.g. "1d10 persistent fire". */
+  upgradeCritNotes?: string[];
   traits: string[];
   url: string;
   weaponUrl?: string;
@@ -29,6 +31,8 @@ export type WeaponStrike = {
 /** Structured damage for strike attack rolls. */
 export type StrikeDamageProfile = {
   weaponDice: string;
+  /** Extra damage from installed upgrades (doubled on a critical hit). */
+  extraDamage?: { dice: string; type: string }[];
   flatBonus: number;
   damageType: string;
   preciseStrike: number;
