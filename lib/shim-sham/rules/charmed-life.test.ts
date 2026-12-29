@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CHARMED_LIFE_LEVEL, hasCharmedLife } from "@/lib/shim-sham/rules/charmed-life";
-import { formatRollSummary, rollCheck } from "@/lib/shim-sham/sheet/roll";
+import { rollSave } from "@/lib/shim-sham/rules/save-roll";
+import { formatRollSummary } from "@/lib/shim-sham/sheet/roll";
 
 describe("Charmed Life", () => {
   it("is available from level 8", () => {
@@ -10,9 +11,9 @@ describe("Charmed Life", () => {
   });
 
   it("marks Charmed Life saves in the session log", () => {
-    const result = rollCheck("Reflex", 22, { charmedLife: true });
+    const result = rollSave("reflex", "Reflex", 22, { charmedLife: true });
     expect(result.charmedLife).toBe(true);
     expect(formatRollSummary(result)).toMatch(/^Reflex \(Charmed Life\): \d+ \(\d+ \+ 22\)$/);
-    expect(rollCheck("Reflex", 20).charmedLife).toBeUndefined();
+    expect(rollSave("reflex", "Reflex", 20).charmedLife).toBeUndefined();
   });
 });

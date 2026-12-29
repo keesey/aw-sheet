@@ -58,6 +58,8 @@ export type SkillEntry = {
   url: string;
 };
 
+export type SaveId = "fort" | "reflex" | "will";
+
 export type CoverLevel = "none" | "standard" | "greater";
 
 export type CharacterAction = {
@@ -75,8 +77,10 @@ export type CharacterAction = {
    * Doesn't stack with Stylish Combatant's circumstance bonus — the higher applies.
    */
   circumstanceBonus?: number;
-  /** The roll is a saving throw (offers Charmed Life first). */
-  savingThrow?: boolean;
+  /** The roll is this saving throw (offers Charmed Life first, then asks for the result). */
+  savingThrow?: SaveId;
+  /** A success on the saving throw reduces sickened by 1, or by 2 on a critical success. */
+  reducesSickened?: boolean;
   combatBonus?: string;
   /** Omit from the sheet until this character level. */
   minLevel?: number;

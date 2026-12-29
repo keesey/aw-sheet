@@ -8,6 +8,7 @@ import {
   type DegreeOfSuccess,
   type StrikeOutcome,
 } from "@/lib/shim-sham/rules/strike-roll";
+import { GAINED_PANACHE_EFFECT } from "@/lib/shim-sham/rules/save-roll";
 import { finisherLabel, type StrikeFinisher } from "@/lib/shim-sham/rules/targeting-finisher";
 
 import { natClass } from "../../ui/nat-class";
@@ -30,9 +31,72 @@ function CheckRollBody({ result }: { result: Extract<RollResult, { kind: "check"
     <>
       <div className={`roll-result__total${nat ? ` ${nat}` : ""}`}>{result.total}</div>
       <AttackRollBreakdown d20={result.d20} bonus={result.bonus} />
+    </>
+  );
+}
+
+function DegreeButtons({
+  options,
+  onChoose,
+}: {
+  options: typeof DEGREES_OF_SUCCESS;
+  onChoose: (degree: DegreeOfSuccess) => void;
+}) {
+  return (
+    <div className="roll-result__degrees" role="group" aria-label="Result">
+      {options.map(({ id, label }) => (
+        <button
+          key={id}
+          type="button"
+          className={`btn roll-result__degree roll-result__degree--${id}`}
+          onClick={() => onChoose(id)}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function SaveRollBody({
+  result,
+  degreeOptions,
+  onChooseDegree,
+}: {
+  result: Extract<RollResult, { kind: "save" }>;
+  degreeOptions: typeof DEGREES_OF_SUCCESS;
+  onChooseDegree: (degree: DegreeOfSuccess) => void;
+}) {
+  const nat = natClass(result.d20);
+  return (
+    <>
+      <div className={`roll-result__total${nat ? ` ${nat}` : ""}`}>{result.total}</div>
+      <AttackRollBreakdown d20={result.d20} bonus={result.bonus} />
       {result.charmedLife ? (
         <div className="roll-result__fortune">Includes +2 from Charmed Life</div>
       ) : null}
+      {result.meyelReroll ? (
+        <div className="roll-result__fortune" role="status">
+          Critical failure rerolled with Meyel&apos;s Chosen Pahtra
+        </div>
+      ) : null}
+      {result.outcome ? (
+        <div role="status">
+          <div className={`roll-result__outcome roll-result__degree--${result.outcome.degree}`}>
+            {degreeLabel(result.outcome.degree)}
+          </div>
+          {result.outcome.effects.map((effect) => (
+            <div
+              key={effect}
+              className={effect === GAINED_PANACHE_EFFECT ? "speed-panache" : undefined}
+            >
+              {effect}
+            </div>
+          ))}
+        </div>
+      ) : (
+        <DegreeButtons options={degreeOptions} onChoose={onChooseDegree} />
+      )}
     </>
   );
 }
@@ -171,18 +235,7 @@ function StrikeRollBody({
       {result.outcome ? (
         <StrikeDamage outcome={result.outcome} finisher={result.finisher} />
       ) : (
-        <div className="roll-result__degrees" role="group" aria-label="Result">
-          {DEGREES_OF_SUCCESS.map(({ id, label }) => (
-            <button
-              key={id}
-              type="button"
-              className={`btn roll-result__degree roll-result__degree--${id}`}
-              onClick={() => onChooseDegree(id)}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
+        <DegreeButtons options={DEGREES_OF_SUCCESS} onChoose={onChooseDegree} />
       )}
     </>
   );
@@ -193,15 +246,15 @@ export function RollResultModal({
   onClose,
   onReroll,
   onChooseDegree,
-  onGainPanache,
+  degreeOptions = DEGREES_OF_SUCCESS,
 }: {
   result: RollResult;
   onClose: () => void;
   onReroll: () => void;
-  /** Strikes: pick the attack's result, which rolls the damage. */
+  /** Strikes and saves: pick the result, which rolls the damage or applies the effects. */
   onChooseDegree: (degree: DegreeOfSuccess) => void;
-  /** Charmed Life: shown when the save may have succeeded, to gain panache. */
-  onGainPanache?: () => void;
+  /** Saves: the results that can be picked. */
+  degreeOptions?: typeof DEGREES_OF_SUCCESS;
 }) {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -226,21 +279,18 @@ export function RollResultModal({
         <div className="panel-body roll-result-body">
           {result.kind === "strike" ? (
             <StrikeRollBody result={result} onChooseDegree={onChooseDegree} />
+          ) : result.kind === "save" ? (
+            <SaveRollBody
+              result={result}
+              degreeOptions={degreeOptions}
+              onChooseDegree={onChooseDegree}
+            />
           ) : (
             <CheckRollBody result={result} />
           )}
-          {onGainPanache ? (
-            <button
-              type="button"
-              className="btn roll-result__reroll speed-panache"
-              onClick={onGainPanache}
-            >
-              Saved — gain panache
-            </button>
-          ) : null}
-          {result.kind === "strike" && result.outcome ? null : (
+          {result.kind !== "check" && result.outcome ? null : (
             <button type="button" className="btn roll-result__reroll" onClick={onReroll}>
-              {result.kind === "strike" ? "Reroll" : "Roll again"}
+              {result.kind !== "check" ? "Reroll" : "Roll again"}
             </button>
           )}
         </div>

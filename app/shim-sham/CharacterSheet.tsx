@@ -7,8 +7,7 @@ import { useCharacterSheet } from "./hooks/useCharacterSheet";
 import { deriveSheetViewModel } from "@/lib/shim-sham/sheet/sheet-view-model";
 import { useSheetNotes } from "./hooks/useSheetNotes";
 import { useSheetSave } from "./hooks/useSheetSave";
-import { RollProvider, type CharmedLifeOptions } from "./context/RollContext";
-import { hasCharmedLife } from "@/lib/shim-sham/rules/charmed-life";
+import { RollProvider } from "./context/RollContext";
 import { UnlockGate } from "./components/UnlockGate";
 import { formatRollSummary, type RollResult } from "@/lib/shim-sham/sheet/roll";
 import { SHIM_SHAM_CONSUMABLES } from "@/lib/shim-sham/data/inventory";
@@ -54,17 +53,6 @@ export default function CharacterSheet() {
 
   const vm = useMemo(() => (sheet ? deriveSheetViewModel(sheet) : null), [sheet]);
 
-  const level = sheet?.runtime.level;
-  const inEncounter = sheet?.runtime.encounter ?? false;
-  const charmedLife = useMemo<CharmedLifeOptions>(
-    () => ({
-      available: level != null && hasCharmedLife(level),
-      inEncounter,
-      onGainPanache: () => void saveSheet({ panache: true }),
-    }),
-    [level, inEncounter, saveSheet],
-  );
-
   const handleRollResult = useCallback(
     (result: RollResult) => {
       const logLine = formatRollSummary(result);
@@ -76,6 +64,9 @@ export default function CharacterSheet() {
       const body: SheetPatch = { notes: nextNotes };
       if (result.kind === "check" && result.endsCover) {
         body.cover = "none";
+      }
+      if (result.kind === "save") {
+        Object.assign(body, result.outcome?.patch);
       }
       void saveSheet(body);
     },
@@ -163,7 +154,7 @@ export default function CharacterSheet() {
     <RollProvider
       onRollResult={handleRollResult}
       onStrikeAttack={handleStrikeAttack}
-      charmedLife={charmedLife}
+      runtime={vm.runtime}
     >
       <CharacterSheetView
         vm={vm}
