@@ -145,7 +145,7 @@ export const PROGRESSION: LevelProgression[] = [
     finisherDice: "4d6",
     feats: [
       classFeature("Continuous Flair", SWASHBUCKLER),
-      feat("Incredible Scout", `${AONP}/Feats.aspx?ID=6487`),
+      feat("Incredible Initiative", `${AON}/feats/818-incredible-initiative`),
       classFeature("Perception Mastery", SWASHBUCKLER),
       classFeature("Vivacious Speed +20", SWASHBUCKLER),
     ],
@@ -186,7 +186,7 @@ export const PROGRESSION: LevelProgression[] = [
     preciseStrike: 5,
     finisherDice: "5d6",
     feats: [
-      feat("Incredible Initiative", `${AON}/feats/818-incredible-initiative`),
+      feat("Fleet", `${AON}/feats/806-fleet`),
       classFeature("Greater Weapon Specialization", SWASHBUCKLER),
       classFeature("Keen Flair", SWASHBUCKLER),
       feat("Aerobatics Mastery", `${AON}/feats/2669-aerobatics-mastery`),

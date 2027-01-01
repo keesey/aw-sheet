@@ -19,9 +19,6 @@ export const TUMBLING_THEFT_STEAL_BONUS = 1;
 /** @see https://2e.aonprd.com/Feats.aspx?ID=6167 */
 export const TARGETING_FINISHER_LEVEL = featLevel("Targeting Finisher");
 
-/** @see https://2e.aonprd.com/Feats.aspx?ID=6487 */
-export const INCREDIBLE_SCOUT_LEVEL = featLevel("Incredible Scout");
-
 /** @see https://2e.aonprd.com/Feats.aspx?ID=6170 */
 export const MOBILE_FINISHER_LEVEL = featLevel("Mobile Finisher");
 
@@ -46,3 +43,8 @@ export const AEROBATICS_MASTERY_BONUS = 2;
 export const INCREDIBLE_INITIATIVE_LEVEL = featLevel("Incredible Initiative");
 /** Circumstance bonus to initiative rolls. */
 export const INCREDIBLE_INITIATIVE_BONUS = 2;
+
+/** @see https://2e.aonsrd.com/feats/806-fleet */
+export const FLEET_LEVEL = featLevel("Fleet");
+/** Untyped increase to land Speed, in feet. */
+export const FLEET_SPEED_BONUS = 5;

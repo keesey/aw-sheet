@@ -11,7 +11,7 @@ import {
 import type { ConditionActionLocks } from "@/lib/shim-sham/rules/condition-effects";
 import { crawlActionAvailable, escapeActionAvailable, modifiedSpeed } from "@/lib/shim-sham/rules/condition-effects";
 import { getActiveCondition } from "@/lib/shim-sham/rules/conditions";
-import { PAHTRA_LAND_SPEED } from "@/lib/shim-sham/data/ancestry";
+import { landSpeed } from "@/lib/shim-sham/rules/speed";
 import { hasFlySpeed } from "@/lib/shim-sham/rules/jetpack";
 import {
   stylishCombatantApplies,
@@ -173,10 +173,10 @@ function isActionHidden(
   ) {
     return true;
   }
-  if (action.id === "step" && modifiedSpeed(PAHTRA_LAND_SPEED, speedDelta) < 10) return true;
+  if (action.id === "step" && modifiedSpeed(landSpeed(characterLevel ?? 1), speedDelta) < 10) return true;
   if (
     action.id === "crawl" &&
-    !crawlActionAvailable(conditions, modifiedSpeed(PAHTRA_LAND_SPEED, speedDelta))
+    !crawlActionAvailable(conditions, modifiedSpeed(landSpeed(characterLevel ?? 1), speedDelta))
   ) {
     return true;
   }

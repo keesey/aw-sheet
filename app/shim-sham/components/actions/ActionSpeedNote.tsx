@@ -1,9 +1,9 @@
 import type { LevelSnapshot, RuntimeState } from "@/lib/types";
-import { PAHTRA_LAND_SPEED } from "@/lib/shim-sham/data/ancestry";
 import {
   climbingClawsSpeedEntry,
   getSpeedDisplayValue,
   jetpackFlySpeedEntry,
+  landSpeed,
   type SpeedEntry,
 } from "@/lib/shim-sham/rules/speed";
 import { getSpeedClassName } from "../../ui/speed";
@@ -87,7 +87,7 @@ export function ActionSpeedNote({
   if (actionId === "stride") {
     const climb = climbingClawsSpeedEntry(level);
     const speeds: SpeedEntry[] = [
-      { label: "Land", value: PAHTRA_LAND_SPEED, stylishBoost: true, accelerateBoost: true },
+      { label: "Land", value: landSpeed(level.level), stylishBoost: true, accelerateBoost: true },
       ...(climb ? [climb] : []),
     ];
     return (

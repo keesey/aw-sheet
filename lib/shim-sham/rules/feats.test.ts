@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { applySheetPatch } from "@/lib/shim-sham/rules/apply-sheet-patch";
 import { featLevel } from "@/lib/shim-sham/rules/feats";
+import { buildSpeedEntries } from "@/lib/shim-sham/rules/speed";
 import { validatePatchBody } from "@/lib/shim-sham/rules/patch-security";
+import { EXPLORATION_ACTIVITIES } from "@/lib/shim-sham/data/exploration-activities";
+import { requireLevelSnapshot } from "@/lib/shim-sham/data/progression";
 import { buildCharacterSheet, createDefaultRuntime } from "@/lib/shim-sham/sheet/static";
 
 function sheetAt(level: number) {
@@ -15,7 +18,8 @@ function actionIds(level: number): string[] {
 describe("level 10+ feats", () => {
   it("reads feat levels from the progression table", () => {
     expect(featLevel("Tumbling Theft")).toBe(10);
-    expect(featLevel("Incredible Initiative")).toBe(15);
+    expect(featLevel("Incredible Initiative")).toBe(11);
+    expect(featLevel("Fleet")).toBe(15);
     expect(featLevel("Not A Real Feat")).toBe(Number.POSITIVE_INFINITY);
   });
 
@@ -54,7 +58,21 @@ describe("level 10+ feats", () => {
     expect(at(15).description).toContain("Aerobatics Mastery");
   });
 
+  it("adds 5 feet to land and climb Speeds from Fleet at level 15", () => {
+    const at = (level: number) =>
+      buildSpeedEntries(requireLevelSnapshot(level)).map((s) => [s.label, s.value]);
+    expect(at(14)).toEqual(expect.arrayContaining([["Land", 25], ["Climb", 25]]));
+    expect(at(15)).toEqual(expect.arrayContaining([["Land", 30], ["Climb", 30]]));
+  });
+
+  it("notes Chat, Help! on Livestream from level 12", () => {
+    const livestream = EXPLORATION_ACTIVITIES.find((a) => a.id === "livestream")!;
+    expect(livestream.note?.(11)).toBeUndefined();
+    expect(livestream.note?.(12)).toContain("Chat, Help!");
+  });
+
   it("drops feats that are no longer in the plan", () => {
+    expect(featLevel("Incredible Scout")).toBe(Number.POSITIVE_INFINITY);
     expect(featLevel("Dueling Riposte")).toBe(Number.POSITIVE_INFINITY);
     expect(featLevel("Virtuosic Performer")).toBe(Number.POSITIVE_INFINITY);
   });

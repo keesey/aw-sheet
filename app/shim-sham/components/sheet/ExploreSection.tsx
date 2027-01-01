@@ -25,6 +25,7 @@ function ExploreActivityRow({
   bonusDelta: number;
 }) {
   const className = "action-row action-row--compact action-row--split";
+  const note = activity.note?.(level);
 
   return (
     <div className={className}>
@@ -32,9 +33,7 @@ function ExploreActivityRow({
         <AonLink href={activity.url} className="action-row__link">
           {activity.name}
         </AonLink>
-        {activity.note ? (
-          <span className="action-row__note">{activity.note(level)}</span>
-        ) : null}
+        {note ? <span className="action-row__note">{note}</span> : null}
       </div>
       {bonus != null ? (
         <div className="action-row__aside">

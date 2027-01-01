@@ -4,6 +4,7 @@ import {
   COMMERCIAL_JETPACK_FLY_SPEED,
   hasJetpackInstalled,
 } from "@/lib/shim-sham/rules/jetpack";
+import { FLEET_LEVEL, FLEET_SPEED_BONUS } from "@/lib/shim-sham/rules/feats";
 import { stylishSpeedBonus } from "@/lib/shim-sham/rules/stylish-speed";
 import type { LevelSnapshot } from "@/lib/types";
 import { modifiedSpeed } from "@/lib/shim-sham/rules/condition-effects";
@@ -16,6 +17,11 @@ export type SpeedEntry = {
   accelerateBoost: boolean;
 };
 
+/** Land Speed before status bonuses and conditions: ancestry plus Fleet. */
+export function landSpeed(level: number): number {
+  return PAHTRA_LAND_SPEED + (level >= FLEET_LEVEL ? FLEET_SPEED_BONUS : 0);
+}
+
 /** Climbing Claws (Pahtra 5): climb Speed equals land Speed. */
 const CLIMBING_CLAWS_LEVEL = 5;
 
@@ -23,7 +29,7 @@ export function climbingClawsSpeedEntry(level: LevelSnapshot): SpeedEntry | null
   if (level.level < CLIMBING_CLAWS_LEVEL) return null;
   return {
     label: "Climb",
-    value: PAHTRA_LAND_SPEED,
+    value: landSpeed(level.level),
     stylishBoost: true,
     accelerateBoost: true,
   };
@@ -45,7 +51,7 @@ export function jetpackFlySpeedEntry(
 
 export function buildSpeedEntries(level: LevelSnapshot, jetpackActive = false): SpeedEntry[] {
   return [
-    { label: "Land", value: PAHTRA_LAND_SPEED, stylishBoost: true, accelerateBoost: true },
+    { label: "Land", value: landSpeed(level.level), stylishBoost: true, accelerateBoost: true },
     jetpackFlySpeedEntry(level.level, { requireActive: true, active: jetpackActive }),
     climbingClawsSpeedEntry(level),
     level.swimSpeed != null
